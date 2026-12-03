@@ -44,15 +44,8 @@ public class FormPreview : Form
         _priceOverride = priceOverride;
         _nameOverrides = nameOverrides;
 
-        Text = "Xem trước dữ liệu in tem";
-        Width = 1250;
-        Height = 720;
-        StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.Sizable;
-        MinimumSize = new Size(900, 560);
+        UiKit.SetupDialog(this, "Xem trước dữ liệu in tem", 1250, 720, 900, 560);
         DoubleBuffered = true;
-
-        AppTheme.StyleForm(this);
 
         BuildUi();
         Shown += async (_, _) => await LoadPreviewAsync();
@@ -60,67 +53,17 @@ public class FormPreview : Form
 
     private void BuildUi()
     {
-        lblTitle.Text = "Xem trước dữ liệu";
-        lblTitle.SetBounds(24, 16, 520, 32);
-        lblTitle.Font = AppTheme.Fonts.Title;
-        lblTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        Controls.Add(lblTitle);
+        UiKit.AddDialogTitle(this, lblTitle, "Xem trước dữ liệu", 16, 520);
+        UiKit.AddDialogSummary(this, lblSummary, "Đang chuẩn bị dữ liệu xem trước...", ClientSize.Width - 52, stretch: true);
 
-        lblSummary.Text = "Đang chuẩn bị dữ liệu xem trước...";
-        lblSummary.SetBounds(26, 52, ClientSize.Width - 52, 22);
-        lblSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        lblSummary.Font = AppTheme.Fonts.Subtitle;
-        lblSummary.ForeColor = AppTheme.Colors.TextSecondary;
-        Controls.Add(lblSummary);
-
-        pnlGridCard.SetBounds(20, 90, ClientSize.Width - 40, ClientSize.Height - 166);
-        pnlGridCard.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        pnlGridCard.CornerRadius = 16;
-        pnlGridCard.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlGridCard.BorderColor = AppTheme.Colors.Border;
-        pnlGridCard.BorderThickness = 1;
-        pnlGridCard.ContainerColor = AppTheme.Colors.Background;
-        Controls.Add(pnlGridCard);
-
-        dgvPreview.SetBounds(1, 1, pnlGridCard.Width - 2, pnlGridCard.Height - 2);
-        dgvPreview.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        dgvPreview.ReadOnly = true;
-        dgvPreview.AllowUserToAddRows = false;
-        dgvPreview.AllowUserToDeleteRows = false;
-        dgvPreview.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvPreview.MultiSelect = false;
         dgvPreview.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        AppTheme.StyleGrid(dgvPreview);
-        pnlGridCard.Controls.Add(dgvPreview);
+        UiKit.StyleReadOnlyGrid(dgvPreview);
+        UiKit.AddGridCard(this, pnlGridCard, dgvPreview);
 
-        lblFooterHint.Text = "Kiểm tra tên hàng, mã và số lượng trước khi gửi lệnh in.";
-        lblFooterHint.SetBounds(24, ClientSize.Height - 54, 620, 22);
-        lblFooterHint.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        lblFooterHint.Font = AppTheme.Fonts.Hint;
-        lblFooterHint.ForeColor = AppTheme.Colors.TextMuted;
-        Controls.Add(lblFooterHint);
-
-        btnPrint.Text = "IN TEM";
-        btnPrint.Icon = IconGlyphs.Kind.Printer;
-        btnPrint.SetBounds(ClientSize.Width - 316, ClientSize.Height - 62, 164, 44);
-        btnPrint.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        btnPrint.Variant = ButtonVariant.Primary;
-        btnPrint.ContainerColor = AppTheme.Colors.Background;
-        btnPrint.Font = AppTheme.Fonts.ButtonLarge;
-        btnPrint.Enabled = false;
+        UiKit.AddFooterHint(this, lblFooterHint, "Kiểm tra tên hàng, mã và số lượng trước khi gửi lệnh in.");
+        UiKit.AddFooterButton(this, btnPrint, "IN TEM", IconGlyphs.Kind.Printer, ButtonVariant.Primary, 316, 164).Enabled = false;
         btnPrint.Click += BtnPrint_Click;
-        Controls.Add(btnPrint);
-
-        btnClose.Text = "Đóng";
-        btnClose.SetBounds(ClientSize.Width - 140, ClientSize.Height - 62, 120, 44);
-        btnClose.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        btnClose.Variant = ButtonVariant.Secondary;
-        btnClose.ContainerColor = AppTheme.Colors.Background;
-        btnClose.DialogResult = DialogResult.Cancel;
-        btnClose.Click += (_, _) => Close();
-        Controls.Add(btnClose);
-
-        CancelButton = btnClose;
+        UiKit.MakeCloseButton(this, UiKit.AddFooterButton(this, btnClose, "Đóng", null, ButtonVariant.Secondary, 140, 120));
     }
 
     private async Task LoadPreviewAsync()
@@ -224,63 +167,20 @@ public class FormPreview : Form
 
     private void FormatGrid()
     {
-        var cProductCode = dgvPreview.Columns["ProductCode"];
-        if (cProductCode != null)
-            cProductCode.HeaderText = "Mã hàng";
+        UiKit.SetColumns(dgvPreview,
+            ("ProductCode", "Mã hàng", 90),
+            ("ProductName", "Tên hàng", 150),
+            ("ProductNameWithAttr", "Tên hàng (thuộc tính)", 220),
+            ("ParsedBarcodeCode", "Mã parser", 110),
+            ("FinalBarcodeCode", "Mã in cuối", 140),
+            ("Quantity", "Số lượng", 70),
+            ("Price", "Giá", 90));
 
-        var cProductName = dgvPreview.Columns["ProductName"];
-        if (cProductName != null)
-            cProductName.HeaderText = "Tên hàng";
-
-        var cProductNameAttr = dgvPreview.Columns["ProductNameWithAttr"];
-        if (cProductNameAttr != null)
-            cProductNameAttr.HeaderText = "Tên hàng (thuộc tính)";
-
-        var cParsedBarcode = dgvPreview.Columns["ParsedBarcodeCode"];
-        if (cParsedBarcode != null)
-            cParsedBarcode.HeaderText = "Mã parser";
-
-        var cFinalBarcode = dgvPreview.Columns["FinalBarcodeCode"];
-        if (cFinalBarcode != null)
-            cFinalBarcode.HeaderText = "Mã in cuối";
-
-        var cQuantity = dgvPreview.Columns["Quantity"];
-        if (cQuantity != null)
-            cQuantity.HeaderText = "Số lượng";
-
-        var cPrice = dgvPreview.Columns["Price"];
-        if (cPrice != null)
-            cPrice.HeaderText = "Giá";
-
-        var cIsFull = dgvPreview.Columns["IsFullLabel"];
-        if (cIsFull != null)
-            cIsFull.Visible = false;
-
-        var cIsBarcode = dgvPreview.Columns["IsBarcodeLabel"];
-        if (cIsBarcode != null)
-            cIsBarcode.Visible = false;
-
-        // Width tương đối cho dễ nhìn
-        if (cProductCode != null)
-            cProductCode.FillWeight = 90;
-
-        if (cProductName != null)
-            cProductName.FillWeight = 150;
-
-        if (cProductNameAttr != null)
-            cProductNameAttr.FillWeight = 220;
-
-        if (cParsedBarcode != null)
-            cParsedBarcode.FillWeight = 110;
-
-        if (cFinalBarcode != null)
-            cFinalBarcode.FillWeight = 140;
-
-        if (cQuantity != null)
-            cQuantity.FillWeight = 70;
-
-        if (cPrice != null)
-            cPrice.FillWeight = 90;
+        foreach (string hidden in new[] { "IsFullLabel", "IsBarcodeLabel" })
+        {
+            if (dgvPreview.Columns[hidden] is { } column)
+                column.Visible = false;
+        }
 
         // Tên hàng/nội dung dài phải xuống dòng và hiển thị đầy đủ, không cắt
         // chữ, không dấu "..." - AllCells tự tăng chiều cao hàng theo nội dung

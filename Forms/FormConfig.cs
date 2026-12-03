@@ -80,38 +80,11 @@ public class FormConfig : Form
         };
         Controls.Add(grpGeneral);
 
-        Label lblSectionTitle = new()
-        {
-            Text = "Cấu hình chung",
-            Left = 24,
-            Top = 14,
-            Width = 400,
-            Font = AppTheme.Fonts.SectionTitle,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        grpGeneral.Controls.Add(lblSectionTitle);
+        grpGeneral.Controls.Add(UiKit.NewLabel("Cấu hình chung", AppTheme.Fonts.SectionTitle, AppTheme.Colors.TextPrimary, 24, 14, 400));
 
-        Panel divider = new()
-        {
-            Left = 24,
-            Top = 46,
-            Width = grpGeneral.Width - 48,
-            Height = 1,
-            BackColor = AppTheme.Colors.Border,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
-        grpGeneral.Controls.Add(divider);
+        grpGeneral.Controls.Add(UiKit.StyleDivider(new Panel(), 24, 46, grpGeneral.Width - 48));
 
-        Label lblBarTender = new()
-        {
-            Text = "BarTender.exe",
-            Left = 24,
-            Top = 68,
-            Width = 120,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        grpGeneral.Controls.Add(lblBarTender);
+        grpGeneral.Controls.Add(UiKit.NewLabel("BarTender.exe", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 24, 68, 120));
 
         txtBarTender.SetBounds(160, 62, grpGeneral.Width - 248, 38);
         txtBarTender.Font = AppTheme.Fonts.Body;
@@ -120,52 +93,23 @@ public class FormConfig : Form
         txtBarTender.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         grpGeneral.Controls.Add(txtBarTender);
 
-        btnBrowseBarTender.Text = "...";
-        btnBrowseBarTender.SetBounds(grpGeneral.Width - 74, 62, 50, 38);
-        btnBrowseBarTender.Variant = ButtonVariant.Outline;
-        btnBrowseBarTender.ContainerColor = AppTheme.Colors.Surface;
+        btnBrowseBarTender.Setup("...", onClick: () => BrowseFile(txtBarTender, "Executable|*.exe"), container: AppTheme.Colors.Surface)
+            .SetBounds(grpGeneral.Width - 74, 62, 50, 38);
         btnBrowseBarTender.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnBrowseBarTender.Click += (_, _) => BrowseFile(txtBarTender, "Executable|*.exe");
         grpGeneral.Controls.Add(btnBrowseBarTender);
 
-        Label lblPrinter = new()
-        {
-            Text = "Máy in tem",
-            Left = 24,
-            Top = 112,
-            Width = 120,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        grpGeneral.Controls.Add(lblPrinter);
+        grpGeneral.Controls.Add(UiKit.NewLabel("Máy in tem", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 24, 112, 120));
 
         cboPrinter.SetBounds(160, 108, 500, 34);
         cboPrinter.DropDownStyle = ComboBoxStyle.DropDownList;
         AppTheme.StyleComboBox(cboPrinter);
         grpGeneral.Controls.Add(cboPrinter);
 
-        Label lblPrinterHint = new()
-        {
-            Text = "Cố định máy in để tránh bị đổi sang máy in khác khi in.",
-            Left = 676,
-            Top = 112,
-            Width = grpGeneral.Width - 700,
-            Font = AppTheme.Fonts.Hint,
-            ForeColor = AppTheme.Colors.TextMuted,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
+        Label lblPrinterHint = UiKit.NewLabel("Cố định máy in để tránh bị đổi sang máy in khác khi in.", AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted, 676, 112, grpGeneral.Width - 700);
+        lblPrinterHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         grpGeneral.Controls.Add(lblPrinterHint);
 
-        Label lblWarehousePrinter = new()
-        {
-            Text = "Máy in phiếu XK",
-            Left = 24,
-            Top = 158,
-            Width = 130,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        grpGeneral.Controls.Add(lblWarehousePrinter);
+        grpGeneral.Controls.Add(UiKit.NewLabel("Máy in phiếu XK", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 24, 158, 130));
 
         cboWarehousePrinter.SetBounds(160, 154, 500, 34);
         cboWarehousePrinter.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -174,43 +118,24 @@ public class FormConfig : Form
 
         // Đọc lại danh sách máy in (vừa cắm / bật lại máy in, hoặc lần đọc
         // trước Windows không phản hồi) — cập nhật cả hai ô máy in.
-        btnReloadPrinters.Text = "Tải lại";
-        btnReloadPrinters.SetBounds(676, 154, 100, 34);
-        btnReloadPrinters.Variant = ButtonVariant.Outline;
-        btnReloadPrinters.ContainerColor = AppTheme.Colors.Surface;
+        btnReloadPrinters.Setup("Tải lại", container: AppTheme.Colors.Surface).SetBounds(676, 154, 100, 34);
         btnReloadPrinters.Click += async (_, _) => await LoadPrintersAsync();
         grpGeneral.Controls.Add(btnReloadPrinters);
 
-        lblWarehousePrinterHint.Text = WarehousePrinterHint;
-        lblWarehousePrinterHint.Left = 792;
-        lblWarehousePrinterHint.Top = 152;
-        lblWarehousePrinterHint.Width = grpGeneral.Width - 816;
-        lblWarehousePrinterHint.Height = 40;
-        lblWarehousePrinterHint.Font = AppTheme.Fonts.Hint;
-        lblWarehousePrinterHint.ForeColor = AppTheme.Colors.TextMuted;
+        lblWarehousePrinterHint.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted, WarehousePrinterHint)
+            .SetBounds(792, 152, grpGeneral.Width - 816, 40);
         lblWarehousePrinterHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         grpGeneral.Controls.Add(lblWarehousePrinterHint);
 
         chkRememberEmployee.Text = "Ghi nhớ mã nhân viên mặc định";
-        chkRememberEmployee.Left = 24;
-        chkRememberEmployee.Top = 204;
-        chkRememberEmployee.Width = 280;
+        chkRememberEmployee.SetBounds(24, 204, 280, chkRememberEmployee.Height);
         chkRememberEmployee.Font = AppTheme.Fonts.Body;
         chkRememberEmployee.ContainerColor = AppTheme.Colors.Surface;
         chkRememberEmployee.CheckedChanged += (_, _) =>
             txtDefaultEmployee.Enabled = chkRememberEmployee.Checked;
         grpGeneral.Controls.Add(chkRememberEmployee);
 
-        Label lblDefaultEmployee = new()
-        {
-            Text = "Mã NV mặc định",
-            Left = 332,
-            Top = 206,
-            Width = 130,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        grpGeneral.Controls.Add(lblDefaultEmployee);
+        grpGeneral.Controls.Add(UiKit.NewLabel("Mã NV mặc định", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 332, 206, 130));
 
         txtDefaultEmployee.SetBounds(468, 197, 220, 38);
         txtDefaultEmployee.Font = AppTheme.Fonts.Body;
@@ -218,37 +143,19 @@ public class FormConfig : Form
         txtDefaultEmployee.PlaceholderText = "Ví dụ: H020";
         grpGeneral.Controls.Add(txtDefaultEmployee);
 
-        Label lblHint = new()
-        {
-            Text = "Ví dụ: H020 hoặc H020-K026",
-            Left = 700,
-            Top = 206,
-            Width = 260,
-            Font = AppTheme.Fonts.Hint,
-            ForeColor = AppTheme.Colors.TextMuted
-        };
-        grpGeneral.Controls.Add(lblHint);
+        grpGeneral.Controls.Add(UiKit.NewLabel("Ví dụ: H020 hoặc H020-K026", AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted, 700, 206, 260));
 
-        lblCapabilityStatus.Left = 24;
-        lblCapabilityStatus.Top = 248;
-        lblCapabilityStatus.Width = grpGeneral.Width - 210;
-        lblCapabilityStatus.Height = 32;
-        lblCapabilityStatus.Font = AppTheme.Fonts.Hint;
-        lblCapabilityStatus.ForeColor = AppTheme.Colors.TextMuted;
+        lblCapabilityStatus.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted).SetBounds(24, 248, grpGeneral.Width - 210, 32);
         lblCapabilityStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         grpGeneral.Controls.Add(lblCapabilityStatus);
 
-        btnResetCapability.Text = "Kiểm tra lại";
-        btnResetCapability.SetBounds(grpGeneral.Width - 174, 242, 150, 32);
-        btnResetCapability.Variant = ButtonVariant.Outline;
-        btnResetCapability.ContainerColor = AppTheme.Colors.Surface;
-        btnResetCapability.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnResetCapability.Click += (_, _) =>
+        btnResetCapability.Setup("Kiểm tra lại", container: AppTheme.Colors.Surface, onClick: () =>
         {
             BarTenderCapabilityService.Instance.Reset();
             RefreshCapabilityStatus();
             ToastForm.ShowSuccess("Đã đặt lại — lần in tiếp theo sẽ tự kiểm tra lại BarTender.");
-        };
+        }).SetBounds(grpGeneral.Width - 174, 242, 150, 32);
+        btnResetCapability.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         grpGeneral.Controls.Add(btnResetCapability);
     }
 
@@ -378,60 +285,22 @@ public class FormConfig : Form
         };
         Controls.Add(grpLabels);
 
-        Label lblSectionTitle = new()
-        {
-            Text = "Danh sách loại tem",
-            Left = 24,
-            Top = 14,
-            Width = 400,
-            Font = AppTheme.Fonts.SectionTitle,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        grpLabels.Controls.Add(lblSectionTitle);
+        grpLabels.Controls.Add(UiKit.NewLabel("Danh sách loại tem", AppTheme.Fonts.SectionTitle, AppTheme.Colors.TextPrimary, 24, 14, 400));
 
-        Panel divider = new()
-        {
-            Left = 24,
-            Top = 46,
-            Width = grpLabels.Width - 48,
-            Height = 1,
-            BackColor = AppTheme.Colors.Border,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
-        grpLabels.Controls.Add(divider);
+        grpLabels.Controls.Add(UiKit.StyleDivider(new Panel(), 24, 46, grpLabels.Width - 48));
 
-        btnAddLabel.Text = "Thêm tem";
-        btnAddLabel.Icon = IconGlyphs.Kind.Plus;
-        btnAddLabel.SetBounds(24, 60, 130, 38);
-        btnAddLabel.Variant = ButtonVariant.Outline;
-        btnAddLabel.ContainerColor = AppTheme.Colors.Surface;
+        btnAddLabel.Setup("Thêm tem", IconGlyphs.Kind.Plus, container: AppTheme.Colors.Surface).SetBounds(24, 60, 130, 38);
         btnAddLabel.Click += BtnAddLabel_Click;
-        grpLabels.Controls.Add(btnAddLabel);
-
-        btnDeleteLabel.Text = "Xóa tem";
-        btnDeleteLabel.Icon = IconGlyphs.Kind.Trash;
-        btnDeleteLabel.SetBounds(162, 60, 130, 38);
-        btnDeleteLabel.Variant = ButtonVariant.Danger;
-        btnDeleteLabel.ContainerColor = AppTheme.Colors.Surface;
+        btnDeleteLabel.Setup("Xóa tem", IconGlyphs.Kind.Trash, ButtonVariant.Danger, container: AppTheme.Colors.Surface)
+            .SetBounds(162, 60, 130, 38);
         btnDeleteLabel.Click += BtnDeleteLabel_Click;
-        grpLabels.Controls.Add(btnDeleteLabel);
+        grpLabels.Controls.AddRange(btnAddLabel, btnDeleteLabel);
 
-        Label lblGridHint = new()
-        {
-            Text = "Mỗi dòng là 1 loại tem. Có thể sửa trực tiếp trong bảng rồi bấm Lưu cấu hình.",
-            Left = 312,
-            Top = 68,
-            Width = grpLabels.Width - 336,
-            Font = AppTheme.Fonts.Hint,
-            ForeColor = AppTheme.Colors.TextMuted,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
+        Label lblGridHint = UiKit.NewLabel("Mỗi dòng là 1 loại tem. Có thể sửa trực tiếp trong bảng rồi bấm Lưu cấu hình.", AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted, 312, 68, grpLabels.Width - 336);
+        lblGridHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         grpLabels.Controls.Add(lblGridHint);
 
-        dgvLabels.Left = 24;
-        dgvLabels.Top = 108;
-        dgvLabels.Width = grpLabels.Width - 48;
-        dgvLabels.Height = grpLabels.Height - 132;
+        dgvLabels.SetBounds(24, 108, grpLabels.Width - 48, grpLabels.Height - 132);
         dgvLabels.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         dgvLabels.AllowUserToAddRows = false;
         dgvLabels.AllowUserToDeleteRows = false;
@@ -455,104 +324,38 @@ public class FormConfig : Form
     {
         dgvLabels.Columns.Clear();
 
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            DataPropertyName = "Code",
-            HeaderText = "Code",
-            Width = 90
-        });
+        // (property, tiêu đề, rộng, ô tick?)
+        (string Property, string Header, int Width, bool IsCheck)[] columns =
+        [
+            ("Code", "Code", 90, false),
+            ("Name", "Tên tem", 150, false),
+            ("Description", "Mô tả", 220, false),
+            ("IconText", "Icon", 70, false),
+            ("IsEnabled", "Bật", 55, true),
+            ("HandlerType", "Handler", 90, false),
+            ("RequiresEmployeeCode", "Cần mã NV", 85, true),
+            ("UseBarcodeParser", "Parse mã", 80, true),
+            ("AppendEmployeeCode", "Nối mã NV", 80, true),
+            ("TargetNameColumnIndex", "Cột đích", 65, false),
+            ("TemplatePath", "Đường dẫn template .btw", 280, false),
+            ("DataFilePath", "Đường dẫn file data", 280, false)
+        ];
 
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
+        foreach ((string property, string header, int width, bool isCheck) in columns)
         {
-            DataPropertyName = "Name",
-            HeaderText = "Tên tem",
-            Width = 150
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            DataPropertyName = "Description",
-            HeaderText = "Mô tả",
-            Width = 220
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            DataPropertyName = "IconText",
-            HeaderText = "Icon",
-            Width = 70
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewCheckBoxColumn
-        {
-            DataPropertyName = "IsEnabled",
-            HeaderText = "Bật",
-            Width = 55
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            DataPropertyName = "HandlerType",
-            HeaderText = "Handler",
-            Width = 90
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewCheckBoxColumn
-        {
-            DataPropertyName = "RequiresEmployeeCode",
-            HeaderText = "Cần mã NV",
-            Width = 85
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewCheckBoxColumn
-        {
-            DataPropertyName = "UseBarcodeParser",
-            HeaderText = "Parse mã",
-            Width = 80
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewCheckBoxColumn
-        {
-            DataPropertyName = "AppendEmployeeCode",
-            HeaderText = "Nối mã NV",
-            Width = 80
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            DataPropertyName = "TargetNameColumnIndex",
-            HeaderText = "Cột đích",
-            Width = 65
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            DataPropertyName = "TemplatePath",
-            HeaderText = "Đường dẫn template .btw",
-            Width = 280
-        });
-
-        dgvLabels.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            DataPropertyName = "DataFilePath",
-            HeaderText = "Đường dẫn file data",
-            Width = 280
-        });
+            DataGridViewColumn column = isCheck ? new DataGridViewCheckBoxColumn() : new DataGridViewTextBoxColumn();
+            column.DataPropertyName = property;
+            column.HeaderText = header;
+            column.Width = width;
+            dgvLabels.Columns.Add(column);
+        }
     }
     #endregion
 
     #region UI - Bottom buttons
     private void BuildBottomButtons()
     {
-        btnSave.Text = "Lưu cấu hình";
-        btnSave.Icon = IconGlyphs.Kind.Check;
-        btnSave.SetBounds(ClientSize.Width - 200, ClientSize.Height - 62, 180, 44);
-        btnSave.Variant = ButtonVariant.Primary;
-        btnSave.ContainerColor = AppTheme.Colors.Background;
-        btnSave.Font = AppTheme.Fonts.ButtonLarge;
-        btnSave.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        btnSave.Click += BtnSave_Click;
-        Controls.Add(btnSave);
+        UiKit.AddFooterButton(this, btnSave, "Lưu cấu hình", IconGlyphs.Kind.Check, ButtonVariant.Primary, 200, 180).Click += BtnSave_Click;
     }
     #endregion
 

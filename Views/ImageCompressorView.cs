@@ -34,12 +34,6 @@ public class ImageCompressorView : UserControl
 
     private readonly RoundedPanel pnlCard = new();
 
-    // Header
-    private readonly RoundedPanel pnlIconBadge = new();
-    private readonly IconGlyph iconHeader = new();
-    private readonly Label lblHeaderTitle = new();
-    private readonly Label lblHeaderSubtitle = new();
-
     // Drop zone
     private readonly RoundedPanel pnlDropZone = new();
     private readonly Label lblDropHint = new();
@@ -124,14 +118,7 @@ public class ImageCompressorView : UserControl
 
     private void BuildUi()
     {
-        pnlCard.Dock = DockStyle.Fill;
-        pnlCard.CornerRadius = 22;
-        pnlCard.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlCard.BorderColor = AppTheme.Colors.Border;
-        pnlCard.BorderThickness = 1;
-        pnlCard.ShadowEnabled = true;
-        pnlCard.AutoScroll = true;
-        Controls.Add(pnlCard);
+        Controls.Add(UiKit.StyleViewCard(pnlCard));
 
         BuildHeader();
         BuildDropZone();
@@ -148,53 +135,8 @@ public class ImageCompressorView : UserControl
     }
 
     #region Header
-    private void BuildHeader()
-    {
-        pnlIconBadge.Left = 32;
-        pnlIconBadge.Top = 32;
-        pnlIconBadge.Width = 44;
-        pnlIconBadge.Height = 44;
-        pnlIconBadge.CornerRadius = 13;
-        pnlIconBadge.FillColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.BorderThickness = 0;
-        pnlIconBadge.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        pnlCard.Controls.Add(pnlIconBadge);
-
-        iconHeader.Dock = DockStyle.Fill;
-        iconHeader.Kind = IconGlyphs.Kind.Compress;
-        iconHeader.IconColor = AppTheme.Colors.Primary;
-        iconHeader.ContainerColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.Controls.Add(iconHeader);
-
-        lblHeaderTitle.Text = "GIẢM DUNG LƯỢNG ẢNH";
-        lblHeaderTitle.Left = 88;
-        lblHeaderTitle.Top = 32;
-        lblHeaderTitle.Width = 500;
-        lblHeaderTitle.Height = 26;
-        lblHeaderTitle.Font = AppTheme.Fonts.SectionTitle;
-        lblHeaderTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCard.Controls.Add(lblHeaderTitle);
-
-        lblHeaderSubtitle.Text = "Nén và tối ưu dung lượng ảnh trực tiếp trên máy.";
-        lblHeaderSubtitle.Left = 88;
-        lblHeaderSubtitle.Top = 58;
-        lblHeaderSubtitle.Width = 500;
-        lblHeaderSubtitle.Height = 18;
-        lblHeaderSubtitle.Font = AppTheme.Fonts.Hint;
-        lblHeaderSubtitle.ForeColor = AppTheme.Colors.TextMuted;
-        pnlCard.Controls.Add(lblHeaderSubtitle);
-
-        Panel divider = new()
-        {
-            Left = 32,
-            Top = 96,
-            Width = Math.Max(0, pnlCard.Width - 64),
-            Height = 1,
-            BackColor = AppTheme.Colors.Border,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
-        pnlCard.Controls.Add(divider);
-    }
+    private void BuildHeader() => UiKit.AddCardHeader(pnlCard, IconGlyphs.Kind.Compress,
+        "GIẢM DUNG LƯỢNG ẢNH", "Nén và tối ưu dung lượng ảnh trực tiếp trên máy.");
     #endregion
 
     #region Drop zone
@@ -208,37 +150,13 @@ public class ImageCompressorView : UserControl
         pnlDropZone.ContainerColor = AppTheme.Colors.SurfaceElevated;
         pnlCard.Controls.Add(pnlDropZone);
 
-        lblDropHint.Text = "KÉO ẢNH VÀO ĐÂY";
-        lblDropHint.TextAlign = ContentAlignment.MiddleCenter;
-        lblDropHint.Font = AppTheme.Fonts.BodyBold;
-        lblDropHint.ForeColor = AppTheme.Colors.TextSecondary;
-        pnlDropZone.Controls.Add(lblDropHint);
-
-        lblDropSub.Text = "JPG · PNG · WEBP";
-        lblDropSub.TextAlign = ContentAlignment.MiddleCenter;
-        lblDropSub.Font = AppTheme.Fonts.Hint;
-        lblDropSub.ForeColor = AppTheme.Colors.TextMuted;
-        pnlDropZone.Controls.Add(lblDropSub);
-
-        btnChooseFiles.Text = "Chọn ảnh";
-        btnChooseFiles.Icon = IconGlyphs.Kind.Image;
-        btnChooseFiles.Size = new Size(150, 40);
-        btnChooseFiles.Variant = ButtonVariant.Outline;
-        btnChooseFiles.ContainerColor = AppTheme.Colors.PrimaryLight;
-        btnChooseFiles.Click += (_, _) => ChooseFiles();
-        pnlDropZone.Controls.Add(btnChooseFiles);
-
-        btnChooseFolder.Text = "Chọn thư mục";
-        btnChooseFolder.Icon = IconGlyphs.Kind.Folder;
-        btnChooseFolder.Size = new Size(160, 40);
-        btnChooseFolder.Variant = ButtonVariant.Outline;
-        btnChooseFolder.ContainerColor = AppTheme.Colors.PrimaryLight;
-        btnChooseFolder.Click += (_, _) => ChooseFolder();
-        pnlDropZone.Controls.Add(btnChooseFolder);
-
+        lblDropHint.Style(AppTheme.Fonts.BodyBold, AppTheme.Colors.TextSecondary, "KÉO ẢNH VÀO ĐÂY").TextAlign = ContentAlignment.MiddleCenter;
+        lblDropSub.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted, "JPG · PNG · WEBP").TextAlign = ContentAlignment.MiddleCenter;
+        btnChooseFiles.Setup("Chọn ảnh", IconGlyphs.Kind.Image, onClick: ChooseFiles, container: AppTheme.Colors.PrimaryLight).Size = new Size(150, 40);
+        btnChooseFolder.Setup("Chọn thư mục", IconGlyphs.Kind.Folder, onClick: ChooseFolder, container: AppTheme.Colors.PrimaryLight).Size = new Size(160, 40);
         chkIncludeSubfolders.Text = "Bao gồm thư mục con";
         chkIncludeSubfolders.ContainerColor = AppTheme.Colors.PrimaryLight;
-        pnlDropZone.Controls.Add(chkIncludeSubfolders);
+        pnlDropZone.Controls.AddRange(lblDropHint, lblDropSub, btnChooseFiles, btnChooseFolder, chkIncludeSubfolders);
 
         pnlDropZone.SizeChanged += (_, _) => LayoutDropZone();
     }
@@ -285,10 +203,7 @@ public class ImageCompressorView : UserControl
     #region Quality presets
     private void BuildQualitySection()
     {
-        lblQualityLabel.Text = "CHẤT LƯỢNG";
-        lblQualityLabel.Font = AppTheme.Fonts.Overline;
-        lblQualityLabel.ForeColor = AppTheme.Colors.TextMuted;
-        pnlCard.Controls.Add(lblQualityLabel);
+        pnlCard.Controls.Add(lblQualityLabel.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "CHẤT LƯỢNG"));
 
         foreach (CompressionPreset preset in CompressionPreset.All)
         {
@@ -300,22 +215,9 @@ public class ImageCompressorView : UserControl
                 Cursor = Cursors.Hand
             };
 
-            Label lblName = new()
-            {
-                Text = preset.Name,
-                Font = AppTheme.Fonts.BodyBold,
-                Cursor = Cursors.Hand
-            };
-
-            Label lblSpec = new()
-            {
-                Text = preset.Spec,
-                Font = AppTheme.Fonts.Hint,
-                Cursor = Cursors.Hand
-            };
-
-            chip.Controls.Add(lblName);
-            chip.Controls.Add(lblSpec);
+            Label lblName = new() { Text = preset.Name, Font = AppTheme.Fonts.BodyBold, Cursor = Cursors.Hand };
+            Label lblSpec = new() { Text = preset.Spec, Font = AppTheme.Fonts.Hint, Cursor = Cursors.Hand };
+            chip.Controls.AddRange(lblName, lblSpec);
 
             PresetChip entry = new() { Panel = chip, NameLabel = lblName, SpecLabel = lblSpec, Id = preset.Id };
             _presetChips.Add(entry);
@@ -380,10 +282,7 @@ public class ImageCompressorView : UserControl
     #region Options row (định dạng + giữ nguyên kích thước)
     private void BuildOptionsRow()
     {
-        lblFormatLabel.Text = "Định dạng đầu ra";
-        lblFormatLabel.Font = AppTheme.Fonts.Body;
-        lblFormatLabel.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCard.Controls.Add(lblFormatLabel);
+        pnlCard.Controls.Add(lblFormatLabel.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, "Định dạng đầu ra"));
 
         cboFormat.DropDownStyle = ComboBoxStyle.DropDownList;
         cboFormat.Items.AddRange(new object[]
@@ -417,24 +316,9 @@ public class ImageCompressorView : UserControl
     #region Output folder row
     private void BuildOutputRow()
     {
-        Label lblOutput = new()
-        {
-            Text = "Thư mục lưu",
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary,
-            Width = 100
-        };
-        pnlCard.Controls.Add(lblOutput);
-        _lblOutput = lblOutput;
-
-        btnChooseOutput.Text = "Chọn";
-        btnChooseOutput.Icon = IconGlyphs.Kind.Folder;
-        btnChooseOutput.Width = 110;
-        btnChooseOutput.Height = 40;
-        btnChooseOutput.Variant = ButtonVariant.Outline;
-        btnChooseOutput.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnChooseOutput.Click += (_, _) => ChooseOutputFolder();
-        pnlCard.Controls.Add(btnChooseOutput);
+        pnlCard.Controls.Add(_lblOutput.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, "Thư mục lưu"));
+        pnlCard.Controls.Add(btnChooseOutput.Setup("Chọn", IconGlyphs.Kind.Folder, onClick: ChooseOutputFolder));
+        btnChooseOutput.Size = new Size(110, 40);
 
         txtOutputFolder.Height = 40;
         txtOutputFolder.ContainerColor = AppTheme.Colors.SurfaceElevated;
@@ -442,19 +326,15 @@ public class ImageCompressorView : UserControl
         pnlCard.Controls.Add(txtOutputFolder);
     }
 
-    private Label _lblOutput = new();
+    private readonly Label _lblOutput = new();
 
     private void LayoutOutputRow(int top)
     {
         _lblOutput.SetBounds(32, top + 10, 100, 20);
 
         int cardWidth = Math.Max(1, pnlCard.ClientSize.Width);
-        btnChooseOutput.Left = Math.Max(138, cardWidth - 32 - btnChooseOutput.Width);
-        btnChooseOutput.Top = top;
-
-        txtOutputFolder.Left = 138;
-        txtOutputFolder.Top = top;
-        txtOutputFolder.Width = Math.Max(1, btnChooseOutput.Left - 12 - txtOutputFolder.Left);
+        btnChooseOutput.Location = new Point(Math.Max(138, cardWidth - 32 - btnChooseOutput.Width), top);
+        txtOutputFolder.SetBounds(138, top, Math.Max(1, btnChooseOutput.Left - 12 - 138), txtOutputFolder.Height);
 
         _afterOutputRowTop = top + 52;
     }
@@ -474,34 +354,11 @@ public class ImageCompressorView : UserControl
     #region Action buttons + progress
     private void BuildActionButtons()
     {
-        btnStart.Text = "GIẢM DUNG LƯỢNG";
-        btnStart.Icon = IconGlyphs.Kind.Compress;
-        btnStart.Variant = ButtonVariant.Primary;
-        btnStart.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnStart.Click += (_, _) => StartProcessing();
-        pnlCard.Controls.Add(btnStart);
-
-        btnStop.Text = "DỪNG";
-        btnStop.Icon = IconGlyphs.Kind.Stop;
-        btnStop.Variant = ButtonVariant.Outline;
-        btnStop.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnStop.Enabled = false;
-        btnStop.Click += (_, _) => _cts?.Cancel();
-        pnlCard.Controls.Add(btnStop);
-
-        btnClearList.Text = "XÓA DANH SÁCH";
-        btnClearList.Icon = IconGlyphs.Kind.Trash;
-        btnClearList.Variant = ButtonVariant.Outline;
-        btnClearList.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnClearList.Click += (_, _) => ClearList();
-        pnlCard.Controls.Add(btnClearList);
-
-        btnOpenOutput.Text = "MỞ THƯ MỤC OUTPUT";
-        btnOpenOutput.Icon = IconGlyphs.Kind.Folder;
-        btnOpenOutput.Variant = ButtonVariant.Outline;
-        btnOpenOutput.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnOpenOutput.Click += (_, _) => OpenOutputFolder();
-        pnlCard.Controls.Add(btnOpenOutput);
+        btnStart.Setup("GIẢM DUNG LƯỢNG", IconGlyphs.Kind.Compress, ButtonVariant.Primary, StartProcessing);
+        btnStop.Setup("DỪNG", IconGlyphs.Kind.Stop, onClick: () => _cts?.Cancel()).Enabled = false;
+        btnClearList.Setup("XÓA DANH SÁCH", IconGlyphs.Kind.Trash, onClick: ClearList);
+        btnOpenOutput.Setup("MỞ THƯ MỤC OUTPUT", IconGlyphs.Kind.Folder, onClick: OpenOutputFolder);
+        pnlCard.Controls.AddRange(btnStart, btnStop, btnClearList, btnOpenOutput);
     }
 
     private bool ActionsFitOneRow()
@@ -545,15 +402,8 @@ public class ImageCompressorView : UserControl
 
     private void BuildProgressRow()
     {
-        lblProgress.Text = "Sẵn sàng.";
-        lblProgress.Font = AppTheme.Fonts.Hint;
-        lblProgress.ForeColor = AppTheme.Colors.TextSecondary;
-        pnlCard.Controls.Add(lblProgress);
-
+        pnlCard.Controls.Add(lblProgress.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary, "Sẵn sàng."));
         progressBar.Height = 10;
-        progressBar.Minimum = 0;
-        progressBar.Maximum = 100;
-        progressBar.Value = 0;
         pnlCard.Controls.Add(progressBar);
     }
 
@@ -579,20 +429,10 @@ public class ImageCompressorView : UserControl
         pnlTotals.ContainerColor = AppTheme.Colors.SurfaceElevated;
         pnlCard.Controls.Add(pnlTotals);
 
-        lblTotalReadout.Font = AppTheme.Fonts.SectionTitle;
-        lblTotalReadout.ForeColor = Color.White;
-        lblTotalReadout.TextAlign = ContentAlignment.MiddleLeft;
-        pnlTotals.Controls.Add(lblTotalReadout);
-
-        lblTotalSaved.Font = AppTheme.Fonts.Title;
-        lblTotalSaved.ForeColor = Color.FromArgb(255, 209, 102);
-        lblTotalSaved.TextAlign = ContentAlignment.MiddleRight;
-        pnlTotals.Controls.Add(lblTotalSaved);
-
-        lblTotalMeta.Font = AppTheme.Fonts.Hint;
-        lblTotalMeta.ForeColor = Color.FromArgb(190, 197, 212);
-        lblTotalMeta.TextAlign = ContentAlignment.MiddleRight;
-        pnlTotals.Controls.Add(lblTotalMeta);
+        lblTotalReadout.Style(AppTheme.Fonts.SectionTitle, Color.White).TextAlign = ContentAlignment.MiddleLeft;
+        lblTotalSaved.Style(AppTheme.Fonts.Title, Color.FromArgb(255, 209, 102)).TextAlign = ContentAlignment.MiddleRight;
+        lblTotalMeta.Style(AppTheme.Fonts.Hint, Color.FromArgb(190, 197, 212)).TextAlign = ContentAlignment.MiddleRight;
+        pnlTotals.Controls.AddRange(lblTotalReadout, lblTotalSaved, lblTotalMeta);
     }
 
     private void LayoutTotalsPanel(int top)
@@ -630,23 +470,11 @@ public class ImageCompressorView : UserControl
 
     private void BuildImageGrid()
     {
-        lblListTitle.Text = "DANH SÁCH ẢNH";
-        lblListTitle.Left = 0;
-        lblListTitle.Top = 0;
-        lblListTitle.Font = AppTheme.Fonts.Overline;
-        lblListTitle.ForeColor = AppTheme.Colors.TextMuted;
-        pnlGrid.Controls.Add(lblListTitle);
+        pnlGrid.Controls.Add(lblListTitle.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "DANH SÁCH ẢNH"));
 
-        dgvImages.Top = 24;
-        dgvImages.Left = 0;
         dgvImages.AutoGenerateColumns = false;
-        dgvImages.AllowUserToAddRows = false;
-        dgvImages.AllowUserToDeleteRows = false;
         dgvImages.AllowUserToResizeRows = false;
-        dgvImages.ReadOnly = true;
-        dgvImages.MultiSelect = false;
-        dgvImages.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        AppTheme.StyleGrid(dgvImages);
+        UiKit.StyleReadOnlyGrid(dgvImages);
         dgvImages.RowTemplate.Height = 52;
 
         DataGridViewImageColumn colThumb = new()
@@ -690,60 +518,34 @@ public class ImageCompressorView : UserControl
 
     private void BuildPreviewPanel()
     {
-        lblPreviewTitle.Text = "PREVIEW";
-        lblPreviewTitle.Font = AppTheme.Fonts.Overline;
-        lblPreviewTitle.ForeColor = AppTheme.Colors.TextMuted;
-        lblPreviewTitle.BackColor = AppTheme.Colors.SurfaceElevated;
-        pnlPreview.Controls.Add(lblPreviewTitle);
+        AddPreviewLabel(lblPreviewTitle, AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "PREVIEW").TextAlign = ContentAlignment.TopLeft;
+        AddPreviewLabel(lblOrigTag, AppTheme.Fonts.BodyBold, AppTheme.Colors.TextSecondary, "ẢNH GỐC");
+        AddPreviewPicture(picOriginal);
+        AddPreviewLabel(lblOrigStats, AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary);
+        AddPreviewLabel(lblSavedBig, AppTheme.Fonts.Title, AppTheme.Colors.Primary);
+        AddPreviewLabel(lblCompTag, AppTheme.Fonts.BodyBold, AppTheme.Colors.TextSecondary, "SAU NÉN");
+        AddPreviewPicture(picCompressed);
+        AddPreviewLabel(lblCompStats, AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary);
 
-        lblOrigTag.Text = "ẢNH GỐC";
-        lblOrigTag.Font = AppTheme.Fonts.BodyBold;
-        lblOrigTag.ForeColor = AppTheme.Colors.TextSecondary;
-        lblOrigTag.BackColor = AppTheme.Colors.SurfaceElevated;
-        lblOrigTag.TextAlign = ContentAlignment.MiddleCenter;
-        pnlPreview.Controls.Add(lblOrigTag);
-
-        picOriginal.BorderStyle = BorderStyle.FixedSingle;
-        picOriginal.BackColor = AppTheme.Colors.Surface;
-        picOriginal.SizeMode = PictureBoxSizeMode.Zoom;
-        pnlPreview.Controls.Add(picOriginal);
-
-        lblOrigStats.Font = AppTheme.Fonts.Hint;
-        lblOrigStats.ForeColor = AppTheme.Colors.TextSecondary;
-        lblOrigStats.BackColor = AppTheme.Colors.SurfaceElevated;
-        lblOrigStats.TextAlign = ContentAlignment.MiddleCenter;
-        pnlPreview.Controls.Add(lblOrigStats);
-
-        lblSavedBig.Font = AppTheme.Fonts.Title;
-        lblSavedBig.ForeColor = AppTheme.Colors.Primary;
-        lblSavedBig.BackColor = AppTheme.Colors.SurfaceElevated;
-        lblSavedBig.TextAlign = ContentAlignment.MiddleCenter;
-        pnlPreview.Controls.Add(lblSavedBig);
-
-        lblCompTag.Text = "SAU NÉN";
-        lblCompTag.Font = AppTheme.Fonts.BodyBold;
-        lblCompTag.ForeColor = AppTheme.Colors.TextSecondary;
-        lblCompTag.BackColor = AppTheme.Colors.SurfaceElevated;
-        lblCompTag.TextAlign = ContentAlignment.MiddleCenter;
-        pnlPreview.Controls.Add(lblCompTag);
-
-        picCompressed.BorderStyle = BorderStyle.FixedSingle;
-        picCompressed.BackColor = AppTheme.Colors.Surface;
-        picCompressed.SizeMode = PictureBoxSizeMode.Zoom;
-        pnlPreview.Controls.Add(picCompressed);
-
-        lblCompStats.Font = AppTheme.Fonts.Hint;
-        lblCompStats.ForeColor = AppTheme.Colors.TextSecondary;
-        lblCompStats.BackColor = AppTheme.Colors.SurfaceElevated;
-        lblCompStats.TextAlign = ContentAlignment.MiddleCenter;
-        pnlPreview.Controls.Add(lblCompStats);
-
-        lblPreviewEmpty.TextAlign = ContentAlignment.MiddleCenter;
-        lblPreviewEmpty.Font = AppTheme.Fonts.Body;
-        lblPreviewEmpty.ForeColor = AppTheme.Colors.TextMuted;
+        AddPreviewLabel(lblPreviewEmpty, AppTheme.Fonts.Body, AppTheme.Colors.TextMuted);
         lblPreviewEmpty.BackColor = AppTheme.Colors.Surface;
         lblPreviewEmpty.BorderStyle = BorderStyle.FixedSingle;
-        pnlPreview.Controls.Add(lblPreviewEmpty);
+    }
+
+    private Label AddPreviewLabel(Label label, Font font, Color foreColor, string? text = null)
+    {
+        label.Style(font, foreColor, text).BackColor = AppTheme.Colors.SurfaceElevated;
+        label.TextAlign = ContentAlignment.MiddleCenter;
+        pnlPreview.Controls.Add(label);
+        return label;
+    }
+
+    private void AddPreviewPicture(PictureBox pic)
+    {
+        pic.BorderStyle = BorderStyle.FixedSingle;
+        pic.BackColor = AppTheme.Colors.Surface;
+        pic.SizeMode = PictureBoxSizeMode.Zoom;
+        pnlPreview.Controls.Add(pic);
     }
 
     private void RelayoutAll()

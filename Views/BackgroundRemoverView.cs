@@ -35,11 +35,6 @@ public class BackgroundRemoverView : UserControl
     // Card nền (giống pnlWorkspace) — chứa toàn bộ nội dung màn hình.
     private readonly RoundedPanel pnlCard = new();
 
-    private readonly RoundedPanel pnlIconBadge = new();
-    private readonly IconGlyph iconHeader = new();
-    private readonly Label lblHeaderTitle = new();
-    private readonly Label lblHeaderSubtitle = new();
-
     private readonly RoundedPanel pnlDropZone = new();
     private readonly Label lblDropHint = new();
     private readonly RoundedButton btnChooseFiles = new();
@@ -148,14 +143,7 @@ public class BackgroundRemoverView : UserControl
 
     private void BuildUi()
     {
-        pnlCard.Dock = DockStyle.Fill;
-        pnlCard.CornerRadius = 22;
-        pnlCard.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlCard.BorderColor = AppTheme.Colors.Border;
-        pnlCard.BorderThickness = 1;
-        pnlCard.ShadowEnabled = true;
-        pnlCard.AutoScroll = true;
-        Controls.Add(pnlCard);
+        Controls.Add(UiKit.StyleViewCard(pnlCard));
 
         BuildHeader();
         BuildDropZone();
@@ -166,53 +154,8 @@ public class BackgroundRemoverView : UserControl
     }
 
     #region Header
-    private void BuildHeader()
-    {
-        pnlIconBadge.Left = 32;
-        pnlIconBadge.Top = 32;
-        pnlIconBadge.Width = 44;
-        pnlIconBadge.Height = 44;
-        pnlIconBadge.CornerRadius = 13;
-        pnlIconBadge.FillColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.BorderThickness = 0;
-        pnlIconBadge.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        pnlCard.Controls.Add(pnlIconBadge);
-
-        iconHeader.Dock = DockStyle.Fill;
-        iconHeader.Kind = IconGlyphs.Kind.Image;
-        iconHeader.IconColor = AppTheme.Colors.Primary;
-        iconHeader.ContainerColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.Controls.Add(iconHeader);
-
-        lblHeaderTitle.Text = "XÓA NỀN ẢNH";
-        lblHeaderTitle.Left = 88;
-        lblHeaderTitle.Top = 32;
-        lblHeaderTitle.Width = 500;
-        lblHeaderTitle.Height = 26;
-        lblHeaderTitle.Font = AppTheme.Fonts.SectionTitle;
-        lblHeaderTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCard.Controls.Add(lblHeaderTitle);
-
-        lblHeaderSubtitle.Text = "Xóa nền tự động và thay bằng nền trắng.";
-        lblHeaderSubtitle.Left = 88;
-        lblHeaderSubtitle.Top = 58;
-        lblHeaderSubtitle.Width = 500;
-        lblHeaderSubtitle.Height = 18;
-        lblHeaderSubtitle.Font = AppTheme.Fonts.Hint;
-        lblHeaderSubtitle.ForeColor = AppTheme.Colors.TextMuted;
-        pnlCard.Controls.Add(lblHeaderSubtitle);
-
-        Panel divider = new()
-        {
-            Left = 32,
-            Top = 96,
-            Width = Math.Max(0, pnlCard.Width - 64),
-            Height = 1,
-            BackColor = AppTheme.Colors.Border,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
-        pnlCard.Controls.Add(divider);
-    }
+    private void BuildHeader() => UiKit.AddCardHeader(pnlCard, IconGlyphs.Kind.Image,
+        "XÓA NỀN ẢNH", "Xóa nền tự động và thay bằng nền trắng.");
     #endregion
 
     #region Drop zone
@@ -230,33 +173,17 @@ public class BackgroundRemoverView : UserControl
         pnlDropZone.ContainerColor = AppTheme.Colors.SurfaceElevated;
         pnlCard.Controls.Add(pnlDropZone);
 
-        lblDropHint.Text = "Kéo ảnh vào đây  •  hỗ trợ JPG, PNG, WEBP";
-        lblDropHint.Left = 0;
-        lblDropHint.Top = 16;
-        lblDropHint.Width = pnlDropZone.Width;
+        lblDropHint.Style(AppTheme.Fonts.BodyBold, AppTheme.Colors.TextSecondary, "Kéo ảnh vào đây  •  hỗ trợ JPG, PNG, WEBP");
+        lblDropHint.SetBounds(0, 16, pnlDropZone.Width, lblDropHint.Height);
         lblDropHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         lblDropHint.TextAlign = ContentAlignment.MiddleCenter;
-        lblDropHint.Font = AppTheme.Fonts.BodyBold;
-        lblDropHint.ForeColor = AppTheme.Colors.TextSecondary;
         pnlDropZone.Controls.Add(lblDropHint);
 
-        btnChooseFiles.Text = "Chọn ảnh";
-        btnChooseFiles.Icon = IconGlyphs.Kind.Image;
-        btnChooseFiles.Size = new Size(150, 40);
-        btnChooseFiles.Top = 54;
-        btnChooseFiles.Variant = ButtonVariant.Outline;
-        btnChooseFiles.ContainerColor = AppTheme.Colors.PrimaryLight;
-        btnChooseFiles.Click += (_, _) => ChooseFiles();
-        pnlDropZone.Controls.Add(btnChooseFiles);
-
-        btnChooseFolder.Text = "Chọn thư mục";
-        btnChooseFolder.Icon = IconGlyphs.Kind.Folder;
-        btnChooseFolder.Size = new Size(160, 40);
-        btnChooseFolder.Top = 54;
-        btnChooseFolder.Variant = ButtonVariant.Outline;
-        btnChooseFolder.ContainerColor = AppTheme.Colors.PrimaryLight;
-        btnChooseFolder.Click += (_, _) => ChooseFolder();
-        pnlDropZone.Controls.Add(btnChooseFolder);
+        btnChooseFiles.Setup("Chọn ảnh", IconGlyphs.Kind.Image, onClick: ChooseFiles, container: AppTheme.Colors.PrimaryLight)
+            .SetBounds(0, 54, 150, 40);
+        btnChooseFolder.Setup("Chọn thư mục", IconGlyphs.Kind.Folder, onClick: ChooseFolder, container: AppTheme.Colors.PrimaryLight)
+            .SetBounds(0, 54, 160, 40);
+        pnlDropZone.Controls.AddRange(btnChooseFiles, btnChooseFolder);
 
         void CenterButtons(object? s, EventArgs e)
         {
@@ -293,52 +220,23 @@ public class BackgroundRemoverView : UserControl
     {
         int top = pnlDropZone.Bottom + 16;
 
-        Label lblOutput = new()
-        {
-            Text = "Thư mục lưu",
-            Left = 32,
-            Top = top + 10,
-            Width = 100,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        pnlCard.Controls.Add(lblOutput);
+        pnlCard.Controls.Add(UiKit.NewLabel("Thư mục lưu", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 32, top + 10, 100));
 
         // Left/Width của btnChooseOutput + txtOutputFolder KHÔNG dùng Anchor tự
         // co giãn (cùng lý do đã nêu ở RelayoutSplit): pnlCard còn kích thước mặc
         // định rất nhỏ tại thời điểm BuildUi() chạy, nên phải tự tính lại từ đầu
         // mỗi khi pnlCard đổi kích thước thật — xem LayoutSettingsRow().
-        btnChooseOutput.Text = "Chọn";
-        btnChooseOutput.Icon = IconGlyphs.Kind.Folder;
-        btnChooseOutput.Width = 110;
-        btnChooseOutput.Height = 40;
-        btnChooseOutput.Top = top;
-        btnChooseOutput.Variant = ButtonVariant.Outline;
-        btnChooseOutput.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnChooseOutput.Click += (_, _) => ChooseOutputFolder();
+        btnChooseOutput.Setup("Chọn", IconGlyphs.Kind.Folder, onClick: ChooseOutputFolder).SetBounds(0, top, 110, 40);
         pnlCard.Controls.Add(btnChooseOutput);
 
-        txtOutputFolder.Left = 138;
-        txtOutputFolder.Top = top;
-        txtOutputFolder.Height = 40;
+        txtOutputFolder.SetBounds(138, top, txtOutputFolder.Width, 40);
         txtOutputFolder.ContainerColor = AppTheme.Colors.SurfaceElevated;
         txtOutputFolder.ReadOnly = true;
         pnlCard.Controls.Add(txtOutputFolder);
 
-        Label lblDevice = new()
-        {
-            Text = "Thiết bị",
-            Left = 32,
-            Top = top + 48,
-            Width = 100,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        pnlCard.Controls.Add(lblDevice);
+        pnlCard.Controls.Add(UiKit.NewLabel("Thiết bị", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 32, top + 48, 100));
 
-        cboDevice.Left = 138;
-        cboDevice.Top = top + 40;
-        cboDevice.Width = 160;
+        cboDevice.SetBounds(138, top + 40, 160, cboDevice.Height);
         cboDevice.DropDownStyle = ComboBoxStyle.DropDownList;
         cboDevice.Items.AddRange(new object[] { "Auto", "CPU", "GPU" });
         cboDevice.SelectedIndex = 0;
@@ -348,28 +246,13 @@ public class BackgroundRemoverView : UserControl
         // Provider ONNX Runtime thực tế đang chạy + model đang dùng — cập nhật khi
         // bắt đầu xử lý (StartProcessing gọi EnsureLoaded trước batch), không phải
         // chỉ "không crash". Log chi tiết ở BackgroundRemovalDiagnosticsLog.LogFolder.
-        lblProvider.Left = 310;
-        lblProvider.Top = top + 48;
-        lblProvider.Width = 360;
-        lblProvider.Font = AppTheme.Fonts.Hint;
-        lblProvider.ForeColor = AppTheme.Colors.TextMuted;
-        lblProvider.Text = "Model / Provider: chưa tải";
+        lblProvider.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted, "Model / Provider: chưa tải")
+            .SetBounds(310, top + 48, 360, lblProvider.Height);
         pnlCard.Controls.Add(lblProvider);
 
-        Label lblQuality = new()
-        {
-            Text = "Chất lượng",
-            Left = 32,
-            Top = top + 96,
-            Width = 100,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        pnlCard.Controls.Add(lblQuality);
+        pnlCard.Controls.Add(UiKit.NewLabel("Chất lượng", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 32, top + 96, 100));
 
-        cboQuality.Left = 138;
-        cboQuality.Top = top + 88;
-        cboQuality.Width = 210;
+        cboQuality.SetBounds(138, top + 88, 210, cboQuality.Height);
         cboQuality.DropDownStyle = ComboBoxStyle.DropDownList;
         cboQuality.Items.AddRange(new object[]
         {
@@ -385,16 +268,14 @@ public class BackgroundRemoverView : UserControl
         pnlCard.Controls.Add(cboQuality);
 
         chkDebug.Text = "Lưu mask debug";
-        chkDebug.Left = 372;
-        chkDebug.Top = top + 90;
-        chkDebug.Width = 200;
+        chkDebug.SetBounds(372, top + 90, 200, chkDebug.Height);
         chkDebug.ContainerColor = AppTheme.Colors.SurfaceElevated;
         pnlCard.Controls.Add(chkDebug);
 
         pnlCard.SizeChanged += (_, _) => LayoutSettingsRow();
         LayoutSettingsRow();
 
-        RepositionAfterSettings(top + 132);
+        _afterSettingsTop = top + 132;
     }
 
     public QualityMode SelectedQualityMode => cboQuality.SelectedIndex switch
@@ -416,11 +297,6 @@ public class BackgroundRemoverView : UserControl
 
     private int _afterSettingsTop;
 
-    private void RepositionAfterSettings(int top)
-    {
-        _afterSettingsTop = top;
-    }
-
     private void ChooseOutputFolder()
     {
         using FolderBrowserDialog dialog = new()
@@ -439,34 +315,11 @@ public class BackgroundRemoverView : UserControl
     // LayoutSettingsRow/RelayoutSplit: baseline co giãn bị chốt sai lúc dựng UI).
     private void BuildActionButtons()
     {
-        btnStart.Text = "XÓA NỀN";
-        btnStart.Icon = IconGlyphs.Kind.MagicWand;
-        btnStart.Variant = ButtonVariant.Primary;
-        btnStart.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnStart.Click += (_, _) => StartProcessing();
-        pnlCard.Controls.Add(btnStart);
-
-        btnStop.Text = "DỪNG";
-        btnStop.Icon = IconGlyphs.Kind.Stop;
-        btnStop.Variant = ButtonVariant.Outline;
-        btnStop.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnStop.Enabled = false;
-        btnStop.Click += (_, _) => _cts?.Cancel();
-        pnlCard.Controls.Add(btnStop);
-
-        btnClearList.Text = "XÓA DANH SÁCH";
-        btnClearList.Icon = IconGlyphs.Kind.Trash;
-        btnClearList.Variant = ButtonVariant.Outline;
-        btnClearList.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnClearList.Click += (_, _) => ClearList();
-        pnlCard.Controls.Add(btnClearList);
-
-        btnOpenOutput.Text = "MỞ THƯ MỤC OUTPUT";
-        btnOpenOutput.Icon = IconGlyphs.Kind.Folder;
-        btnOpenOutput.Variant = ButtonVariant.Outline;
-        btnOpenOutput.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnOpenOutput.Click += (_, _) => OpenOutputFolder();
-        pnlCard.Controls.Add(btnOpenOutput);
+        btnStart.Setup("XÓA NỀN", IconGlyphs.Kind.MagicWand, ButtonVariant.Primary, StartProcessing);
+        btnStop.Setup("DỪNG", IconGlyphs.Kind.Stop, onClick: () => _cts?.Cancel()).Enabled = false;
+        btnClearList.Setup("XÓA DANH SÁCH", IconGlyphs.Kind.Trash, onClick: ClearList);
+        btnOpenOutput.Setup("MỞ THƯ MỤC OUTPUT", IconGlyphs.Kind.Folder, onClick: OpenOutputFolder);
+        pnlCard.Controls.AddRange(btnStart, btnStop, btnClearList, btnOpenOutput);
 
         pnlCard.SizeChanged += (_, _) => LayoutActionButtons();
         LayoutActionButtons();
@@ -512,15 +365,8 @@ public class BackgroundRemoverView : UserControl
 
     private void BuildProgressRow()
     {
-        lblProgress.Text = "Sẵn sàng.";
-        lblProgress.Font = AppTheme.Fonts.Hint;
-        lblProgress.ForeColor = AppTheme.Colors.TextSecondary;
-        pnlCard.Controls.Add(lblProgress);
-
+        pnlCard.Controls.Add(lblProgress.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary, "Sẵn sàng."));
         progressBar.Height = 10;
-        progressBar.Minimum = 0;
-        progressBar.Maximum = 100;
-        progressBar.Value = 0;
         pnlCard.Controls.Add(progressBar);
 
         LayoutProgressRow();
@@ -598,23 +444,11 @@ public class BackgroundRemoverView : UserControl
 
     private void BuildImageGrid()
     {
-        lblListTitle.Text = "DANH SÁCH ẢNH";
-        lblListTitle.Left = 0;
-        lblListTitle.Top = 0;
-        lblListTitle.Font = AppTheme.Fonts.Overline;
-        lblListTitle.ForeColor = AppTheme.Colors.TextMuted;
-        pnlGrid.Controls.Add(lblListTitle);
+        pnlGrid.Controls.Add(lblListTitle.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "DANH SÁCH ẢNH"));
 
-        dgvImages.Top = 24;
-        dgvImages.Left = 0;
         dgvImages.AutoGenerateColumns = false;
-        dgvImages.AllowUserToAddRows = false;
-        dgvImages.AllowUserToDeleteRows = false;
         dgvImages.AllowUserToResizeRows = false;
-        dgvImages.ReadOnly = true;
-        dgvImages.MultiSelect = false;
-        dgvImages.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        AppTheme.StyleGrid(dgvImages);
+        UiKit.StyleReadOnlyGrid(dgvImages);
         dgvImages.RowTemplate.Height = 56;
 
         DataGridViewImageColumn colThumb = new()
@@ -662,10 +496,7 @@ public class BackgroundRemoverView : UserControl
 
     private void BuildPreviewPanel()
     {
-        lblPreviewTitle.Text = "PREVIEW — KIỂM TRA MASK";
-        lblPreviewTitle.Font = AppTheme.Fonts.Overline;
-        lblPreviewTitle.ForeColor = AppTheme.Colors.TextMuted;
-        lblPreviewTitle.BackColor = AppTheme.Colors.SurfaceElevated;
+        lblPreviewTitle.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "PREVIEW — KIỂM TRA MASK").BackColor = AppTheme.Colors.SurfaceElevated;
         pnlPreview.Controls.Add(lblPreviewTitle);
 
         ConfigureModeButton(btnModeOriginal, "Ảnh gốc", PreviewMode.Original);
@@ -673,14 +504,12 @@ public class BackgroundRemoverView : UserControl
         ConfigureModeButton(btnModeChecker, "Nền caro", PreviewMode.Checkerboard);
         ConfigureModeButton(btnModeResult, "Kết quả", PreviewMode.Result);
 
-        ConfigureZoomButton(btnZoomFit, "Fit", () => zoomView.ZoomFit());
-        ConfigureZoomButton(btnZoom100, "100%", () => zoomView.ZoomToPreset(1f));
-        ConfigureZoomButton(btnZoom200, "200%", () => zoomView.ZoomToPreset(2f));
-        ConfigureZoomButton(btnZoom400, "400%", () => zoomView.ZoomToPreset(4f));
+        ConfigureSmallButton(btnZoomFit, "Fit", zoomView.ZoomFit);
+        ConfigureSmallButton(btnZoom100, "100%", () => zoomView.ZoomToPreset(1f));
+        ConfigureSmallButton(btnZoom200, "200%", () => zoomView.ZoomToPreset(2f));
+        ConfigureSmallButton(btnZoom400, "400%", () => zoomView.ZoomToPreset(4f));
 
-        lblZoomValue.Font = AppTheme.Fonts.Hint;
-        lblZoomValue.ForeColor = AppTheme.Colors.TextSecondary;
-        lblZoomValue.BackColor = AppTheme.Colors.SurfaceElevated;
+        lblZoomValue.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary).BackColor = AppTheme.Colors.SurfaceElevated;
         lblZoomValue.TextAlign = ContentAlignment.MiddleRight;
         pnlPreview.Controls.Add(lblZoomValue);
 
@@ -698,10 +527,8 @@ public class BackgroundRemoverView : UserControl
         zoomView.BrushStrokeEnded += (_, _) => UpdateBrushControls();
         pnlPreview.Controls.Add(zoomView);
 
-        lblPreviewEmpty.Text = "Chọn một ảnh trong danh sách để xem.";
-        lblPreviewEmpty.TextAlign = ContentAlignment.MiddleCenter;
-        lblPreviewEmpty.Font = AppTheme.Fonts.Body;
-        lblPreviewEmpty.ForeColor = AppTheme.Colors.TextMuted;
+        lblPreviewEmpty.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextMuted, "Chọn một ảnh trong danh sách để xem.")
+            .TextAlign = ContentAlignment.MiddleCenter;
         lblPreviewEmpty.BackColor = AppTheme.Colors.Surface;
         lblPreviewEmpty.BorderStyle = BorderStyle.FixedSingle;
         pnlPreview.Controls.Add(lblPreviewEmpty);
@@ -724,9 +551,7 @@ public class BackgroundRemoverView : UserControl
         ConfigureSmallButton(btnMaskReset, "Đặt lại", ResetMaskEdit);
         ConfigureSmallButton(btnMaskApply, "Áp dụng", ApplyMaskEdit);
 
-        lblBrushSize.Font = AppTheme.Fonts.Hint;
-        lblBrushSize.ForeColor = AppTheme.Colors.TextSecondary;
-        lblBrushSize.BackColor = AppTheme.Colors.SurfaceElevated;
+        lblBrushSize.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary).BackColor = AppTheme.Colors.SurfaceElevated;
         lblBrushSize.TextAlign = ContentAlignment.MiddleCenter;
         pnlPreview.Controls.Add(lblBrushSize);
 
@@ -734,14 +559,11 @@ public class BackgroundRemoverView : UserControl
         zoomView.BrushRadius = BrushSizes[_brushSizeIndex];
     }
 
+    // Nút nhỏ trên thanh preview (chế độ xem / zoom / cọ).
     private void ConfigureSmallButton(RoundedButton btn, string text, Action onClick)
     {
-        btn.Text = text;
-        btn.Variant = ButtonVariant.Outline;
-        btn.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btn.Font = AppTheme.Fonts.Hint;
+        btn.Setup(text, onClick: onClick).Font = AppTheme.Fonts.Hint;
         btn.CornerRadius = 9;
-        btn.Click += (_, _) => onClick();
         pnlPreview.Controls.Add(btn);
     }
 
@@ -877,14 +699,8 @@ public class BackgroundRemoverView : UserControl
     }
     #endregion
 
-    private void ConfigureModeButton(RoundedButton btn, string text, PreviewMode mode)
-    {
-        btn.Text = text;
-        btn.Variant = ButtonVariant.Outline;
-        btn.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btn.Font = AppTheme.Fonts.Hint;
-        btn.CornerRadius = 9;
-        btn.Click += (_, _) =>
+    private void ConfigureModeButton(RoundedButton btn, string text, PreviewMode mode) =>
+        ConfigureSmallButton(btn, text, () =>
         {
             if (_previewMode == mode)
                 return;
@@ -893,20 +709,7 @@ public class BackgroundRemoverView : UserControl
             // Giữ nguyên zoom/pan khi đổi chế độ — để so sánh cùng một vùng biên
             // giữa ảnh gốc / mask / nền caro / kết quả.
             ApplyPreviewMode(resetView: false);
-        };
-        pnlPreview.Controls.Add(btn);
-    }
-
-    private void ConfigureZoomButton(RoundedButton btn, string text, Action onClick)
-    {
-        btn.Text = text;
-        btn.Variant = ButtonVariant.Outline;
-        btn.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btn.Font = AppTheme.Fonts.Hint;
-        btn.CornerRadius = 9;
-        btn.Click += (_, _) => onClick();
-        pnlPreview.Controls.Add(btn);
-    }
+        });
 
     private void UpdateModeButtons()
     {

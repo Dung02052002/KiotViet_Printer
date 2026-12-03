@@ -34,15 +34,8 @@ public class FormParseCheck : Form
         _labelCode = labelCode;
         _employeeCode = employeeCode;
 
-        Text = "Kiểm tra mã parse";
-        Width = 1250;
-        Height = 720;
-        StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.Sizable;
-        MinimumSize = new Size(900, 560);
+        UiKit.SetupDialog(this, "Kiểm tra mã parse", 1250, 720, 900, 560);
         DoubleBuffered = true;
-
-        AppTheme.StyleForm(this);
 
         BuildUi();
         Shown += async (_, _) => await LoadDataAsync();
@@ -50,18 +43,8 @@ public class FormParseCheck : Form
 
     private void BuildUi()
     {
-        lblTitle.Text = "Kiểm tra mã parse";
-        lblTitle.SetBounds(24, 16, 520, 32);
-        lblTitle.Font = AppTheme.Fonts.Title;
-        lblTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        Controls.Add(lblTitle);
-
-        lblSummary.Text = "Đang phân tích dữ liệu...";
-        lblSummary.SetBounds(26, 52, ClientSize.Width - 340, 22);
-        lblSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        lblSummary.Font = AppTheme.Fonts.Subtitle;
-        lblSummary.ForeColor = AppTheme.Colors.TextSecondary;
-        Controls.Add(lblSummary);
+        UiKit.AddDialogTitle(this, lblTitle, "Kiểm tra mã parse", 16, 520);
+        UiKit.AddDialogSummary(this, lblSummary, "Đang phân tích dữ liệu...", ClientSize.Width - 340, stretch: true);
 
         chkOnlyFlagged.Text = "Chỉ hiện dòng nghi ngờ";
         chkOnlyFlagged.SetBounds(ClientSize.Width - 280, 24, 256, 28);
@@ -73,45 +56,14 @@ public class FormParseCheck : Form
         chkOnlyFlagged.CheckedChanged += (_, _) => RenderGrid();
         Controls.Add(chkOnlyFlagged);
 
-        pnlGridCard.SetBounds(20, 90, ClientSize.Width - 40, ClientSize.Height - 166);
-        pnlGridCard.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        pnlGridCard.CornerRadius = 16;
-        pnlGridCard.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlGridCard.BorderColor = AppTheme.Colors.Border;
-        pnlGridCard.BorderThickness = 1;
-        pnlGridCard.ContainerColor = AppTheme.Colors.Background;
-        Controls.Add(pnlGridCard);
-
-        dgv.SetBounds(1, 1, pnlGridCard.Width - 2, pnlGridCard.Height - 2);
-        dgv.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        dgv.ReadOnly = true;
-        dgv.AllowUserToAddRows = false;
-        dgv.AllowUserToDeleteRows = false;
-        dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgv.MultiSelect = false;
         dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         dgv.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-        AppTheme.StyleGrid(dgv);
+        UiKit.StyleReadOnlyGrid(dgv);
         dgv.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
-        pnlGridCard.Controls.Add(dgv);
+        UiKit.AddGridCard(this, pnlGridCard, dgv);
 
-        lblFooterHint.Text = "Các dòng nền hồng cần được kiểm tra trước khi in.";
-        lblFooterHint.SetBounds(24, ClientSize.Height - 54, 620, 22);
-        lblFooterHint.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        lblFooterHint.Font = AppTheme.Fonts.Hint;
-        lblFooterHint.ForeColor = AppTheme.Colors.TextMuted;
-        Controls.Add(lblFooterHint);
-
-        btnClose.Text = "Đóng";
-        btnClose.SetBounds(ClientSize.Width - 140, ClientSize.Height - 62, 120, 44);
-        btnClose.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        btnClose.Variant = ButtonVariant.Secondary;
-        btnClose.ContainerColor = AppTheme.Colors.Background;
-        btnClose.DialogResult = DialogResult.Cancel;
-        btnClose.Click += (_, _) => Close();
-        Controls.Add(btnClose);
-
-        CancelButton = btnClose;
+        UiKit.AddFooterHint(this, lblFooterHint, "Các dòng nền hồng cần được kiểm tra trước khi in.");
+        UiKit.MakeCloseButton(this, UiKit.AddFooterButton(this, btnClose, "Đóng", null, ButtonVariant.Secondary, 140, 120));
     }
 
     private async Task LoadDataAsync()
@@ -202,35 +154,21 @@ public class FormParseCheck : Form
 
     private void FormatGrid()
     {
-        var cName = dgv.Columns["ProductName"];
-        if (cName != null) cName.HeaderText = "Tên hàng";
-
-        var cNameAttr = dgv.Columns["ProductNameWithAttr"];
-        if (cNameAttr != null) cNameAttr.HeaderText = "Tên hàng (thuộc tính)";
-
-        var cCode = dgv.Columns["ProductCode"];
-        if (cCode != null) cCode.HeaderText = "Mã hàng gốc";
-
-        var cParsed = dgv.Columns["ParsedCode"];
-        if (cParsed != null) cParsed.HeaderText = "Mã parser";
-
-        var cFinal = dgv.Columns["FinalCode"];
-        if (cFinal != null) cFinal.HeaderText = "Mã in cuối";
-
-        var cFlags = dgv.Columns["Flags"];
-        if (cFlags != null) cFlags.HeaderText = "Cờ nghi ngờ";
-
-        if (cName != null) cName.FillWeight = 160;
-        if (cNameAttr != null) cNameAttr.FillWeight = 220;
-        if (cCode != null) cCode.FillWeight = 90;
-        if (cParsed != null) cParsed.FillWeight = 100;
-        if (cFinal != null) cFinal.FillWeight = 110;
-        if (cFlags != null) cFlags.FillWeight = 220;
+        UiKit.SetColumns(dgv,
+            ("ProductName", "Tên hàng", 160),
+            ("ProductNameWithAttr", "Tên hàng (thuộc tính)", 220),
+            ("ProductCode", "Mã hàng gốc", 90),
+            ("ParsedCode", "Mã parser", 100),
+            ("FinalCode", "Mã in cuối", 110),
+            ("Flags", "Cờ nghi ngờ", 220));
 
         // Grid tắt xuống dòng chung (WrapMode = False) nên ô tên hàng dài bị
         // cắt bằng "..." - bật riêng cho 2 cột tên để hiển thị đầy đủ, hàng tự
         // giãn nhờ AutoSizeRowsMode = AllCells.
-        if (cName != null) cName.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
-        if (cNameAttr != null) cNameAttr.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        foreach (string name in new[] { "ProductName", "ProductNameWithAttr" })
+        {
+            if (dgv.Columns[name] is { } column)
+                column.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        }
     }
 }

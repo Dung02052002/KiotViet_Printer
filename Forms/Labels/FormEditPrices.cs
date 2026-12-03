@@ -28,15 +28,8 @@ public class FormEditPrices : Form
 
     public FormEditPrices(List<ProductRow> products, IReadOnlyDictionary<string, double> existingOverrides)
     {
-        Text = "Sửa giá một vài sản phẩm";
-        Width = 980;
-        Height = 640;
-        StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.Sizable;
-        MinimumSize = new Size(760, 480);
+        UiKit.SetupDialog(this, "Sửa giá một vài sản phẩm", 980, 640, 760, 480);
         DoubleBuffered = true;
-
-        AppTheme.StyleForm(this);
 
         _allRows = products.Select(p =>
         {
@@ -61,17 +54,8 @@ public class FormEditPrices : Form
 
     private void BuildUi()
     {
-        lblTitle.Text = "Sửa giá một vài sản phẩm";
-        lblTitle.SetBounds(24, 16, 440, 32);
-        lblTitle.Font = AppTheme.Fonts.Title;
-        lblTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        Controls.Add(lblTitle);
-
-        lblSummary.Text = $"{_allRows.Count:N0} sản phẩm - để trống \"Giá mới\" nếu muốn giữ nguyên giá cũ.";
-        lblSummary.SetBounds(26, 52, 560, 22);
-        lblSummary.Font = AppTheme.Fonts.Subtitle;
-        lblSummary.ForeColor = AppTheme.Colors.TextSecondary;
-        Controls.Add(lblSummary);
+        UiKit.AddDialogTitle(this, lblTitle, "Sửa giá một vài sản phẩm", 16, 440);
+        UiKit.AddDialogSummary(this, lblSummary, $"{_allRows.Count:N0} sản phẩm - để trống \"Giá mới\" nếu muốn giữ nguyên giá cũ.", 560);
 
         txtSearch.PlaceholderText = "Tìm theo mã hoặc tên sản phẩm...";
         txtSearch.SetBounds(ClientSize.Width - 320, 20, 296, 38);
@@ -80,18 +64,6 @@ public class FormEditPrices : Form
         txtSearch.TextChanged += (_, _) => ApplyFilter(txtSearch.Text);
         Controls.Add(txtSearch);
 
-        pnlGridCard.SetBounds(20, 90, ClientSize.Width - 40, ClientSize.Height - 166);
-        pnlGridCard.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        pnlGridCard.CornerRadius = 16;
-        pnlGridCard.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlGridCard.BorderColor = AppTheme.Colors.Border;
-        pnlGridCard.BorderThickness = 1;
-        pnlGridCard.ContainerColor = AppTheme.Colors.Background;
-        Controls.Add(pnlGridCard);
-
-        dgv.SetBounds(1, 1, pnlGridCard.Width - 2, pnlGridCard.Height - 2);
-        dgv.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        dgv.ReadOnly = false;
         dgv.AllowUserToAddRows = false;
         dgv.AllowUserToDeleteRows = false;
         dgv.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -110,37 +82,13 @@ public class FormEditPrices : Form
         BuildColumns();
         dgv.CellEndEdit += Dgv_CellEndEdit;
         dgv.KeyDown += Dgv_KeyDown;
-        pnlGridCard.Controls.Add(dgv);
+        UiKit.AddGridCard(this, pnlGridCard, dgv);
 
-        lblFooterHint.Text = "Sản phẩm không nhập \"Giá mới\" sẽ giữ nguyên giá hiện tại trong file Excel. " +
-            "Kéo chuột chọn nhiều ô rồi Ctrl+C/Ctrl+V để copy giá nhanh.";
-        lblFooterHint.SetBounds(24, ClientSize.Height - 54, 620, 22);
-        lblFooterHint.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        lblFooterHint.Font = AppTheme.Fonts.Hint;
-        lblFooterHint.ForeColor = AppTheme.Colors.TextMuted;
-        Controls.Add(lblFooterHint);
+        UiKit.AddFooterHint(this, lblFooterHint, "Sản phẩm không nhập \"Giá mới\" sẽ giữ nguyên giá hiện tại trong file Excel. " +
+            "Kéo chuột chọn nhiều ô rồi Ctrl+C/Ctrl+V để copy giá nhanh.");
 
-        btnApply.Text = "Áp dụng";
-        btnApply.Icon = IconGlyphs.Kind.Check;
-        btnApply.SetBounds(ClientSize.Width - 244, ClientSize.Height - 62, 140, 44);
-        btnApply.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        btnApply.Variant = ButtonVariant.Primary;
-        btnApply.ContainerColor = AppTheme.Colors.Background;
-        btnApply.Font = AppTheme.Fonts.ButtonLarge;
-        btnApply.Click += BtnApply_Click;
-        Controls.Add(btnApply);
-
-        btnCancel.Text = "Hủy";
-        btnCancel.SetBounds(ClientSize.Width - 100, ClientSize.Height - 62, 76, 44);
-        btnCancel.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        btnCancel.Variant = ButtonVariant.Secondary;
-        btnCancel.ContainerColor = AppTheme.Colors.Background;
-        btnCancel.DialogResult = DialogResult.Cancel;
-        btnCancel.Click += (_, _) => Close();
-        Controls.Add(btnCancel);
-
-        CancelButton = btnCancel;
-        AcceptButton = null;
+        UiKit.AddFooterButton(this, btnApply, "Áp dụng", IconGlyphs.Kind.Check, ButtonVariant.Primary, 244, 140).Click += BtnApply_Click;
+        UiKit.MakeCloseButton(this, UiKit.AddFooterButton(this, btnCancel, "Hủy", null, ButtonVariant.Secondary, 100, 76));
     }
 
     private void BuildColumns()

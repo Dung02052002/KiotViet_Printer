@@ -351,12 +351,7 @@ public class WarehouseExportView : UserControl
     {
         SuspendLayout();
 
-        pnlCard.Dock = DockStyle.Fill;
-        pnlCard.CornerRadius = 22;
-        pnlCard.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlCard.BorderColor = AppTheme.Colors.Border;
-        pnlCard.BorderThickness = 1;
-        pnlCard.ShadowEnabled = true;
+        UiKit.StyleViewCard(pnlCard, autoScroll: false);
         // Nội dung nằm lọt trong viền bo góc + bóng đổ của card.
         pnlCard.Padding = new Padding(S(20), S(20), S(20), S(14));
         Controls.Add(pnlCard);
@@ -440,21 +435,9 @@ public class WarehouseExportView : UserControl
         pnlIconBadge.Size = new Size(S(44), S(44));
         pnlIconBadge.Margin = new Padding(0, 0, S(12), 0);
         pnlIconBadge.Anchor = AnchorStyles.Left;
-        pnlIconBadge.CornerRadius = 13;
-        pnlIconBadge.FillColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.BorderThickness = 0;
-        pnlIconBadge.ContainerColor = AppTheme.Colors.SurfaceElevated;
+        UiKit.StyleIconBadge(pnlIconBadge, iconHeader, IconGlyphs.Kind.Document);
 
-        iconHeader.Dock = DockStyle.Fill;
-        iconHeader.Kind = IconGlyphs.Kind.Document;
-        iconHeader.IconColor = AppTheme.Colors.Primary;
-        iconHeader.ContainerColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.Controls.Add(iconHeader);
-
-        lblHeaderTitle.Text = "PHIẾU XUẤT KHO";
-        lblHeaderTitle.Font = AppTheme.Fonts.SectionTitle;
-        lblHeaderTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        lblHeaderTitle.AutoSize = true;
+        lblHeaderTitle.Style(AppTheme.Fonts.SectionTitle, AppTheme.Colors.TextPrimary, "PHIẾU XUẤT KHO").AutoSize = true;
         lblHeaderTitle.Margin = Padding.Empty;
 
         lblHeaderSubtitle.Text = "Điền mã phiếu, tên hàng, đơn vị và số lượng vào chính file phiếu mẫu — giữ nguyên bố cục, định dạng và thiết lập in.";
@@ -507,11 +490,11 @@ public class WarehouseExportView : UserControl
     {
         StyleOverline(lblFilesTitle, "FILE ĐẦU VÀO VÀ THƯ MỤC OUTPUT");
 
-        StyleFileButton(btnChooseTemplate, "CHỌN FILE PHIẾU MẪU", IconGlyphs.Kind.Document, ChooseTemplate);
+        btnChooseTemplate.Setup("CHỌN FILE PHIẾU MẪU", IconGlyphs.Kind.Document, onClick: ChooseTemplate);
         StyleTextBox(txtTemplate, "Chưa chọn file phiếu xuất kho mẫu (.xlsx / .xls)");
-        StyleFileButton(btnChooseGoods, "CHỌN FILE HÀNG HÓA", IconGlyphs.Kind.Document, ChooseGoods);
+        btnChooseGoods.Setup("CHỌN FILE HÀNG HÓA", IconGlyphs.Kind.Document, onClick: ChooseGoods);
         StyleTextBox(txtGoods, "Chưa chọn file hàng hóa (file Chi tiết chuyển hàng từ KiotViet)");
-        StyleFileButton(btnChooseOutput, "CHỌN THƯ MỤC OUTPUT", IconGlyphs.Kind.Folder, ChooseOutputFolder);
+        btnChooseOutput.Setup("CHỌN THƯ MỤC OUTPUT", IconGlyphs.Kind.Folder, onClick: ChooseOutputFolder);
         StyleTextBox(txtOutput, "Chưa chọn thư mục lưu file phiếu");
 
         // Ba nút cùng độ rộng = nút có chữ dài nhất (đo theo font thật, không đặt cứng).
@@ -554,18 +537,12 @@ public class WarehouseExportView : UserControl
         StyleTextBox(txtPrinterName, "Chưa chọn máy in phiếu");
         txtPrinterName.ReadOnly = true;
 
-        btnCheckPrinter.Text = "Kiểm tra kết nối";
-        btnCheckPrinter.Icon = IconGlyphs.Kind.Refresh;
-        btnCheckPrinter.Variant = ButtonVariant.Outline;
-        btnCheckPrinter.ContainerColor = AppTheme.Colors.SurfaceElevated;
+        btnCheckPrinter.Setup("Kiểm tra kết nối", IconGlyphs.Kind.Refresh);
         btnCheckPrinter.Size = new Size(btnCheckPrinter.GetContentWidth(S(16)), S(ControlHeight));
         btnCheckPrinter.Margin = new Padding(0, S(8), S(ColumnGap), 0);
         btnCheckPrinter.Click += async (_, _) => await CheckPrinterAsync();
 
-        btnChangePrinter.Text = "Đổi máy in";
-        btnChangePrinter.Icon = IconGlyphs.Kind.Settings;
-        btnChangePrinter.Variant = ButtonVariant.Outline;
-        btnChangePrinter.ContainerColor = AppTheme.Colors.SurfaceElevated;
+        btnChangePrinter.Setup("Đổi máy in", IconGlyphs.Kind.Settings);
         btnChangePrinter.Size = new Size(btnChangePrinter.GetContentWidth(S(16)), S(ControlHeight));
         btnChangePrinter.Margin = new Padding(0, S(8), 0, 0);
         btnChangePrinter.Click += (_, _) => PrinterSettingsRequested?.Invoke(this, EventArgs.Empty);
@@ -662,8 +639,8 @@ public class WarehouseExportView : UserControl
             flpMargins.Controls.Add(margin);
         }
 
-        StyleAction(btnLoadPage, "LẤY THIẾT LẬP TỪ FILE MẪU", IconGlyphs.Kind.Refresh, ButtonVariant.Outline, async () => await LoadPageFromTemplateAsync());
-        StyleAction(btnRestorePage, "KHÔI PHỤC THIẾT LẬP MẪU", IconGlyphs.Kind.ArrowLeft, ButtonVariant.Outline, RestoreTemplatePage);
+        btnLoadPage.Setup("LẤY THIẾT LẬP TỪ FILE MẪU", IconGlyphs.Kind.Refresh, onClick: async () => await LoadPageFromTemplateAsync());
+        btnRestorePage.Setup("KHÔI PHỤC THIẾT LẬP MẪU", IconGlyphs.Kind.ArrowLeft, onClick: RestoreTemplatePage);
         foreach (RoundedButton button in new[] { btnRestorePage, btnLoadPage })
         {
             button.Size = new Size(button.GetContentWidth(S(16)), S(ControlHeight));
@@ -824,13 +801,13 @@ public class WarehouseExportView : UserControl
         };
         tlpFooter.Controls.Add(divider, 0, 0);
 
-        StyleAction(btnValidate, "KIỂM TRA DỮ LIỆU", IconGlyphs.Kind.ShieldCheck, ButtonVariant.Outline, ValidateAndShow);
-        StyleAction(btnPreview, "XEM TRƯỚC DỮ LIỆU", IconGlyphs.Kind.Eye, ButtonVariant.Outline, async () => await LoadDocumentAsync(showErrors: true));
-        StyleAction(btnExport, "XUẤT PHIẾU EXCEL", IconGlyphs.Kind.Document, ButtonVariant.Primary, async () => await ExportAsync());
-        StyleAction(btnPrintPreview, "XEM TRƯỚC BẢN IN", IconGlyphs.Kind.Eye, ButtonVariant.Outline, async () => await PrintPreviewAsync());
-        StyleAction(btnPrint, "IN PHIẾU", IconGlyphs.Kind.Printer, ButtonVariant.Outline, async () => await PrintAsync(FindForm(), null));
-        StyleAction(btnClear, "XÓA DỮ LIỆU", IconGlyphs.Kind.Trash, ButtonVariant.Outline, ClearData);
-        StyleAction(btnOpenFolder, "Mở thư mục", IconGlyphs.Kind.Folder, ButtonVariant.Outline, OpenOutputFolder);
+        btnValidate.Setup("KIỂM TRA DỮ LIỆU", IconGlyphs.Kind.ShieldCheck, onClick: ValidateAndShow);
+        btnPreview.Setup("XEM TRƯỚC DỮ LIỆU", IconGlyphs.Kind.Eye, onClick: async () => await LoadDocumentAsync(showErrors: true));
+        btnExport.Setup("XUẤT PHIẾU EXCEL", IconGlyphs.Kind.Document, ButtonVariant.Primary, async () => await ExportAsync());
+        btnPrintPreview.Setup("XEM TRƯỚC BẢN IN", IconGlyphs.Kind.Eye, onClick: async () => await PrintPreviewAsync());
+        btnPrint.Setup("IN PHIẾU", IconGlyphs.Kind.Printer, onClick: async () => await PrintAsync(FindForm(), null));
+        btnClear.Setup("XÓA DỮ LIỆU", IconGlyphs.Kind.Trash, onClick: ClearData);
+        btnOpenFolder.Setup("Mở thư mục", IconGlyphs.Kind.Folder, onClick: OpenOutputFolder);
         foreach (RoundedButton button in Actions)
         {
             button.Anchor = AnchorStyles.Left | AnchorStyles.Right;
@@ -2946,22 +2923,5 @@ public class WarehouseExportView : UserControl
         box.ValueChanged += (_, _) => OnPageSettingsChanged();
     }
 
-    private static void StyleFileButton(RoundedButton button, string text, IconGlyphs.Kind icon, Action onClick)
-    {
-        button.Text = text;
-        button.Icon = icon;
-        button.Variant = ButtonVariant.Outline;
-        button.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        button.Click += (_, _) => onClick();
-    }
-
-    private static void StyleAction(RoundedButton button, string text, IconGlyphs.Kind icon, ButtonVariant variant, Action onClick)
-    {
-        button.Text = text;
-        button.Icon = icon;
-        button.Variant = variant;
-        button.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        button.Click += (_, _) => onClick();
-    }
     #endregion
 }

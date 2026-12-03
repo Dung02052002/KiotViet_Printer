@@ -135,15 +135,8 @@ public sealed class FormWarehousePrintPreview : Form
     #region Dựng giao diện
     private void BuildUi()
     {
-        lblTitle.Text = "XEM TRƯỚC BẢN IN";
-        lblTitle.Font = AppTheme.Fonts.SectionTitle;
-        lblTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        Controls.Add(lblTitle);
-
-        lblSubtitle.Text = SubtitleText();
-        lblSubtitle.Font = AppTheme.Fonts.Hint;
-        lblSubtitle.ForeColor = AppTheme.Colors.TextSecondary;
-        lblSubtitle.AutoEllipsis = true;
+        Controls.Add(lblTitle.Style(AppTheme.Fonts.SectionTitle, AppTheme.Colors.TextPrimary, "XEM TRƯỚC BẢN IN"));
+        lblSubtitle.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary, SubtitleText()).AutoEllipsis = true;
         Controls.Add(lblSubtitle);
 
         pnlToolbar.FlowDirection = FlowDirection.LeftToRight;
@@ -154,9 +147,7 @@ public sealed class FormWarehousePrintPreview : Form
         AddToolButton(btnFirst, "TRANG ĐẦU", null, 116, () => Navigate(_navigator.First()));
         AddToolButton(btnPrevious, "TRANG TRƯỚC", IconGlyphs.Kind.ArrowLeft, 140, () => Navigate(_navigator.Previous()));
 
-        lblPage.Font = AppTheme.Fonts.BodyBold;
-        lblPage.ForeColor = AppTheme.Colors.TextPrimary;
-        lblPage.TextAlign = ContentAlignment.MiddleCenter;
+        lblPage.Style(AppTheme.Fonts.BodyBold, AppTheme.Colors.TextPrimary).TextAlign = ContentAlignment.MiddleCenter;
         lblPage.Size = new Size(130, 40);
         lblPage.Margin = new Padding(4, 0, 4, 0);
         pnlToolbar.Controls.Add(lblPage);
@@ -166,9 +157,7 @@ public sealed class FormWarehousePrintPreview : Form
         AddSeparator();
         AddToolButton(btnZoomOut, "−", null, 44, () => StepZoom(-1));
 
-        lblZoom.Font = AppTheme.Fonts.Body;
-        lblZoom.ForeColor = AppTheme.Colors.TextSecondary;
-        lblZoom.TextAlign = ContentAlignment.MiddleCenter;
+        lblZoom.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextSecondary).TextAlign = ContentAlignment.MiddleCenter;
         lblZoom.Size = new Size(64, 40);
         pnlToolbar.Controls.Add(lblZoom);
 
@@ -194,26 +183,16 @@ public sealed class FormWarehousePrintPreview : Form
         BuildSidePanel();
         BuildTicketBar();
 
-        lblHint.Font = AppTheme.Fonts.Hint;
-        lblHint.ForeColor = AppTheme.Colors.TextSecondary;
-        lblHint.AutoEllipsis = true;
-        lblHint.Text = HintText();
+        lblHint.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary, HintText()).AutoEllipsis = true;
         Controls.Add(lblHint);
 
-        btnPrint.Text = _tickets != null ? "IN TẤT CẢ" : "IN";
-        btnPrint.Icon = IconGlyphs.Kind.Printer;
-        btnPrint.Variant = ButtonVariant.Primary;
-        btnPrint.Font = AppTheme.Fonts.ButtonLarge;
-        btnPrint.ContainerColor = AppTheme.Colors.Background;
+        btnPrint.Setup(_tickets != null ? "IN TẤT CẢ" : "IN", IconGlyphs.Kind.Printer, ButtonVariant.Primary,
+            container: AppTheme.Colors.Background).Font = AppTheme.Fonts.ButtonLarge;
         btnPrint.Enabled = _printAction != null;
         btnPrint.Click += async (_, _) => await PrintAsync();
         Controls.Add(btnPrint);
 
-        btnClose.Text = "ĐÓNG";
-        btnClose.Variant = ButtonVariant.Secondary;
-        btnClose.ContainerColor = AppTheme.Colors.Background;
-        btnClose.Click += (_, _) => Close();
-        Controls.Add(btnClose);
+        Controls.Add(btnClose.Setup("ĐÓNG", variant: ButtonVariant.Secondary, onClick: Close, container: AppTheme.Colors.Background));
 
         RelayoutAll();
     }
@@ -239,9 +218,7 @@ public sealed class FormWarehousePrintPreview : Form
         StyleTicketButton(btnPrevTicket, "PHIẾU TRƯỚC", IconGlyphs.Kind.ArrowLeft, () => _ = SwitchTicketAsync(_ticketIndex - 1));
         pnlTickets.Controls.Add(btnPrevTicket);
 
-        lblTicket.Font = AppTheme.Fonts.BodyBold;
-        lblTicket.ForeColor = AppTheme.Colors.Primary;
-        lblTicket.TextAlign = ContentAlignment.MiddleCenter;
+        lblTicket.Style(AppTheme.Fonts.BodyBold, AppTheme.Colors.Primary).TextAlign = ContentAlignment.MiddleCenter;
         lblTicket.AutoEllipsis = true;
         lblTicket.Size = new Size(230, 40);
         lblTicket.Margin = new Padding(4, 0, 4, 0);
@@ -255,13 +232,8 @@ public sealed class FormWarehousePrintPreview : Form
 
     private static void StyleTicketButton(RoundedButton button, string text, IconGlyphs.Kind icon, Action onClick)
     {
-        button.Text = text;
-        button.Icon = icon;
-        button.Variant = ButtonVariant.Outline;
-        button.ContainerColor = AppTheme.Colors.Background;
-        button.Size = new Size(150, 40);
+        button.Setup(text, icon, onClick: onClick, container: AppTheme.Colors.Background).Size = new Size(150, 40);
         button.Margin = new Padding(0, 0, 6, 0);
-        button.Click += (_, _) => onClick();
     }
 
     private void BuildSidePanel()
@@ -270,14 +242,8 @@ public sealed class FormWarehousePrintPreview : Form
         pnlSide.Padding = new Padding(16);
         Controls.Add(pnlSide);
 
-        lblInfo.Font = AppTheme.Fonts.Body;
-        lblInfo.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlSide.Controls.Add(lblInfo);
-
-        lblPagesTitle.Text = "CÁC TRANG";
-        lblPagesTitle.Font = AppTheme.Fonts.Overline;
-        lblPagesTitle.ForeColor = AppTheme.Colors.TextMuted;
-        pnlSide.Controls.Add(lblPagesTitle);
+        pnlSide.Controls.Add(lblInfo.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary));
+        pnlSide.Controls.Add(lblPagesTitle.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "CÁC TRANG"));
 
         lstPages.Font = AppTheme.Fonts.Hint;
         lstPages.BorderStyle = BorderStyle.FixedSingle;
@@ -296,9 +262,7 @@ public sealed class FormWarehousePrintPreview : Form
         };
         pnlSide.Controls.Add(lstPages);
 
-        lblIssuesTitle.Font = AppTheme.Fonts.Overline;
-        lblIssuesTitle.AutoEllipsis = true;
-        lblIssuesTitle.ForeColor = AppTheme.Colors.TextMuted;
+        lblIssuesTitle.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted).AutoEllipsis = true;
         pnlSide.Controls.Add(lblIssuesTitle);
 
         lstIssues.Font = AppTheme.Fonts.Hint;
@@ -320,13 +284,8 @@ public sealed class FormWarehousePrintPreview : Form
 
     private void AddToolButton(RoundedButton button, string text, IconGlyphs.Kind? icon, int width, Action onClick)
     {
-        button.Text = text;
-        button.Icon = icon;
-        button.Variant = ButtonVariant.Outline;
-        button.ContainerColor = AppTheme.Colors.Background;
-        button.Size = new Size(width, 40);
+        button.Setup(text, icon, onClick: onClick, container: AppTheme.Colors.Background).Size = new Size(width, 40);
         button.Margin = new Padding(0, 0, 6, 0);
-        button.Click += (_, _) => onClick();
         pnlToolbar.Controls.Add(button);
     }
 

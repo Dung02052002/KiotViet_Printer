@@ -37,12 +37,8 @@ public class BarcodeGeneratorView : UserControl
 
     private readonly RoundedPanel pnlCard = new();
 
-    // Header
-    private readonly RoundedPanel pnlIconBadge = new();
-    private readonly IconGlyph iconHeader = new();
-    private readonly Label lblHeaderTitle = new();
-    private readonly Label lblHeaderSubtitle = new();
-    private readonly Panel pnlHeaderDivider = new();
+    // Đường kẻ dưới header — tự xếp lại theo vị trí cuộn trong RelayoutAll.
+    private Panel pnlHeaderDivider = null!;
 
     // Nhập tên hàng + mã hàng
     private readonly Label lblNameTitle = new();
@@ -121,14 +117,7 @@ public class BarcodeGeneratorView : UserControl
 
     private void BuildUi()
     {
-        pnlCard.Dock = DockStyle.Fill;
-        pnlCard.CornerRadius = 22;
-        pnlCard.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlCard.BorderColor = AppTheme.Colors.Border;
-        pnlCard.BorderThickness = 1;
-        pnlCard.ShadowEnabled = true;
-        pnlCard.AutoScroll = true;
-        Controls.Add(pnlCard);
+        Controls.Add(UiKit.StyleViewCard(pnlCard));
 
         BuildHeader();
         BuildCodeInput();
@@ -141,37 +130,9 @@ public class BarcodeGeneratorView : UserControl
     }
 
     #region Header
-    private void BuildHeader()
-    {
-        pnlIconBadge.SetBounds(32, 32, 44, 44);
-        pnlIconBadge.CornerRadius = 13;
-        pnlIconBadge.FillColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.BorderThickness = 0;
-        pnlIconBadge.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        pnlCard.Controls.Add(pnlIconBadge);
-
-        iconHeader.Dock = DockStyle.Fill;
-        iconHeader.Kind = IconGlyphs.Kind.Barcode;
-        iconHeader.IconColor = AppTheme.Colors.Primary;
-        iconHeader.ContainerColor = AppTheme.Colors.PrimaryLight;
-        pnlIconBadge.Controls.Add(iconHeader);
-
-        lblHeaderTitle.Text = "TẠO MÃ VẠCH";
-        lblHeaderTitle.SetBounds(88, 32, 500, 26);
-        lblHeaderTitle.Font = AppTheme.Fonts.SectionTitle;
-        lblHeaderTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCard.Controls.Add(lblHeaderTitle);
-
-        lblHeaderSubtitle.Text = "Tem Code 128: Tên hàng → mã vạch → Mã hàng — lưu ảnh, sao chép hoặc in tem trực tiếp.";
-        lblHeaderSubtitle.SetBounds(88, 58, 600, 18);
-        lblHeaderSubtitle.Font = AppTheme.Fonts.Hint;
-        lblHeaderSubtitle.ForeColor = AppTheme.Colors.TextMuted;
-        pnlCard.Controls.Add(lblHeaderSubtitle);
-
-        pnlHeaderDivider.Height = 1;
-        pnlHeaderDivider.BackColor = AppTheme.Colors.Border;
-        pnlCard.Controls.Add(pnlHeaderDivider);
-    }
+    private void BuildHeader() => pnlHeaderDivider = UiKit.AddCardHeader(pnlCard, IconGlyphs.Kind.Barcode,
+        "TẠO MÃ VẠCH", "Tem Code 128: Tên hàng → mã vạch → Mã hàng — lưu ảnh, sao chép hoặc in tem trực tiếp.",
+        subtitleWidth: 600, anchorDivider: false);
     #endregion
 
     #region Nhập tên hàng + mã hàng
@@ -193,12 +154,8 @@ public class BarcodeGeneratorView : UserControl
         txtCode.TextChanged += (_, _) => PreviewFromInputs(showErrors: false);
         pnlCard.Controls.Add(txtCode);
 
-        btnGenerate.Text = "TẠO MÃ VẠCH";
-        btnGenerate.Icon = IconGlyphs.Kind.Barcode;
-        btnGenerate.Variant = ButtonVariant.Primary;
-        btnGenerate.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnGenerate.Click += (_, _) => PreviewFromInputs(showErrors: true);
-        pnlCard.Controls.Add(btnGenerate);
+        pnlCard.Controls.Add(btnGenerate.Setup("TẠO MÃ VẠCH", IconGlyphs.Kind.Barcode, ButtonVariant.Primary,
+            () => PreviewFromInputs(showErrors: true)));
     }
     #endregion
 
@@ -217,36 +174,16 @@ public class BarcodeGeneratorView : UserControl
         picPreview.BackColor = Color.White;
         pnlPreview.Controls.Add(picPreview);
 
+        pnlPreview.Controls.Add(lblPreviewEmpty.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted));
         lblPreviewEmpty.TextAlign = ContentAlignment.MiddleCenter;
-        lblPreviewEmpty.Font = AppTheme.Fonts.Hint;
-        lblPreviewEmpty.ForeColor = AppTheme.Colors.TextMuted;
-        pnlPreview.Controls.Add(lblPreviewEmpty);
 
-        lblPreviewInfo.Font = AppTheme.Fonts.Hint;
-        lblPreviewInfo.ForeColor = AppTheme.Colors.TextSecondary;
+        pnlCard.Controls.Add(lblPreviewInfo.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary));
         lblPreviewInfo.AutoEllipsis = true;
-        pnlCard.Controls.Add(lblPreviewInfo);
 
-        btnSave.Text = "Lưu ảnh";
-        btnSave.Icon = IconGlyphs.Kind.Image;
-        btnSave.Variant = ButtonVariant.Outline;
-        btnSave.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnSave.Click += (_, _) => SaveCurrent();
-        pnlCard.Controls.Add(btnSave);
-
-        btnCopy.Text = "Sao chép";
-        btnCopy.Icon = IconGlyphs.Kind.Document;
-        btnCopy.Variant = ButtonVariant.Outline;
-        btnCopy.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnCopy.Click += (_, _) => CopyCurrent();
-        pnlCard.Controls.Add(btnCopy);
-
-        btnPrint.Text = "In";
-        btnPrint.Icon = IconGlyphs.Kind.Printer;
-        btnPrint.Variant = ButtonVariant.Outline;
-        btnPrint.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnPrint.Click += (_, _) => PrintCurrent();
-        pnlCard.Controls.Add(btnPrint);
+        pnlCard.Controls.AddRange(
+            btnSave.Setup("Lưu ảnh", IconGlyphs.Kind.Image, onClick: SaveCurrent),
+            btnCopy.Setup("Sao chép", IconGlyphs.Kind.Document, onClick: CopyCurrent),
+            btnPrint.Setup("In", IconGlyphs.Kind.Printer, onClick: PrintCurrent));
     }
 
     private void ShowEmptyPreview(string message)
@@ -320,16 +257,11 @@ public class BarcodeGeneratorView : UserControl
         AddNumericField(nudMarginX, "Lề trái / phải (mm)", 0m, 30m, 0.5m, 1);
         AddNumericField(nudMarginY, "Lề trên / dưới (mm)", 0m, 30m, 0.5m, 1);
 
-        btnResetSettings.Text = "Khôi phục mặc định";
-        btnResetSettings.Icon = IconGlyphs.Kind.Refresh;
-        btnResetSettings.Variant = ButtonVariant.Outline;
-        btnResetSettings.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnResetSettings.Click += (_, _) =>
+        pnlCard.Controls.Add(btnResetSettings.Setup("Khôi phục mặc định", IconGlyphs.Kind.Refresh, onClick: () =>
         {
             ApplyOptionsToInputs(new BarcodeRenderOptions());
             OnSettingsChanged();
-        };
-        pnlCard.Controls.Add(btnResetSettings);
+        }));
     }
 
     private void AddNumericField(NumericUpDown input, string caption, decimal min, decimal max, decimal step, int decimals)
@@ -349,15 +281,8 @@ public class BarcodeGeneratorView : UserControl
 
     private void AddField(Control input, string caption)
     {
-        Label lbl = new()
-        {
-            Text = caption,
-            Font = AppTheme.Fonts.Hint,
-            ForeColor = AppTheme.Colors.TextSecondary,
-            AutoEllipsis = true
-        };
-        pnlCard.Controls.Add(lbl);
-        pnlCard.Controls.Add(input);
+        Label lbl = new Label { AutoEllipsis = true }.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary, caption);
+        pnlCard.Controls.AddRange(lbl, input);
         _settingFields.Add(new SettingField { Caption = lbl, Input = input });
     }
 
@@ -439,62 +364,29 @@ public class BarcodeGeneratorView : UserControl
 
         lblBatchHint.Text = "Nhập Tên hàng + Mã hàng, Enter để sang ô / dòng tiếp theo. Có thể dán (Ctrl+V) từ Excel " +
                             "hoặc mở file Excel/CSV: cột 1 = Tên hàng, cột 2 = Mã hàng.";
-        lblBatchHint.Font = AppTheme.Fonts.Hint;
-        lblBatchHint.ForeColor = AppTheme.Colors.TextMuted;
-        lblBatchHint.AutoEllipsis = true;
+        lblBatchHint.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted).AutoEllipsis = true;
         pnlCard.Controls.Add(lblBatchHint);
 
         BuildBatchGrid();
 
-        lblBatchCount.Font = AppTheme.Fonts.BodyBold;
-        lblBatchCount.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCard.Controls.Add(lblBatchCount);
-
-        btnAddRow.Text = "+ Thêm dòng";
-        btnAddRow.Variant = ButtonVariant.Outline;
-        btnAddRow.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnAddRow.Click += (_, _) => AddBatchRow();
-        pnlCard.Controls.Add(btnAddRow);
-
-        btnImport.Text = "Mở Excel / CSV";
-        btnImport.Icon = IconGlyphs.Kind.Document;
-        btnImport.Variant = ButtonVariant.Outline;
-        btnImport.ContainerColor = AppTheme.Colors.SurfaceElevated;
+        pnlCard.Controls.Add(lblBatchCount.Style(AppTheme.Fonts.BodyBold, AppTheme.Colors.TextPrimary));
+        pnlCard.Controls.Add(btnAddRow.Setup("+ Thêm dòng", onClick: AddBatchRow));
+        pnlCard.Controls.Add(btnImport.Setup("Mở Excel / CSV", IconGlyphs.Kind.Document));
         btnImport.Click += async (_, _) => await ImportItemsAsync();
-        pnlCard.Controls.Add(btnImport);
-
-        btnClearBatch.Text = "Xóa hết";
-        btnClearBatch.Icon = IconGlyphs.Kind.Trash;
-        btnClearBatch.Variant = ButtonVariant.Outline;
-        btnClearBatch.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnClearBatch.Click += (_, _) =>
+        pnlCard.Controls.Add(btnClearBatch.Setup("Xóa hết", IconGlyphs.Kind.Trash, onClick: () =>
         {
             dgvBatch.CancelEdit();
             RunBulkEdit(() => dgvBatch.Rows.Clear());
-        };
-        pnlCard.Controls.Add(btnClearBatch);
-
-        lblOutput.Text = "Thư mục lưu";
-        lblOutput.Font = AppTheme.Fonts.Body;
-        lblOutput.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCard.Controls.Add(lblOutput);
+        }));
+        pnlCard.Controls.Add(lblOutput.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, "Thư mục lưu"));
 
         txtOutputFolder.Height = 40;
         txtOutputFolder.ContainerColor = AppTheme.Colors.SurfaceElevated;
         txtOutputFolder.ReadOnly = true;
         pnlCard.Controls.Add(txtOutputFolder);
 
-        btnChooseOutput.Text = "Chọn";
-        btnChooseOutput.Icon = IconGlyphs.Kind.Folder;
-        btnChooseOutput.Variant = ButtonVariant.Outline;
-        btnChooseOutput.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnChooseOutput.Click += (_, _) => ChooseOutputFolder();
-        pnlCard.Controls.Add(btnChooseOutput);
-
-        lblFormat.Text = "Định dạng";
-        lblFormat.Font = AppTheme.Fonts.Body;
-        lblFormat.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCard.Controls.Add(lblFormat);
+        pnlCard.Controls.Add(btnChooseOutput.Setup("Chọn", IconGlyphs.Kind.Folder, onClick: ChooseOutputFolder));
+        pnlCard.Controls.Add(lblFormat.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, "Định dạng"));
 
         cboFormat.DropDownStyle = ComboBoxStyle.DropDownList;
         cboFormat.Items.AddRange(new object[] { "PNG — nét nhất khi in (khuyên dùng)", "JPG" });
@@ -502,35 +394,13 @@ public class BarcodeGeneratorView : UserControl
         AppTheme.StyleComboBox(cboFormat);
         pnlCard.Controls.Add(cboFormat);
 
-        btnBatchGenerate.Text = "TẠO HÀNG LOẠT";
-        btnBatchGenerate.Icon = IconGlyphs.Kind.Barcode;
-        btnBatchGenerate.Variant = ButtonVariant.Primary;
-        btnBatchGenerate.ContainerColor = AppTheme.Colors.SurfaceElevated;
+        pnlCard.Controls.Add(btnBatchGenerate.Setup("TẠO HÀNG LOẠT", IconGlyphs.Kind.Barcode, ButtonVariant.Primary));
         btnBatchGenerate.Click += async (_, _) => await GenerateBatchAsync();
-        pnlCard.Controls.Add(btnBatchGenerate);
+        pnlCard.Controls.Add(btnBatchPrint.Setup("In hàng loạt", IconGlyphs.Kind.Printer, onClick: PrintBatch));
+        pnlCard.Controls.Add(btnOpenOutput.Setup("Mở thư mục", IconGlyphs.Kind.Folder, onClick: OpenOutputFolder));
 
-        btnBatchPrint.Text = "In hàng loạt";
-        btnBatchPrint.Icon = IconGlyphs.Kind.Printer;
-        btnBatchPrint.Variant = ButtonVariant.Outline;
-        btnBatchPrint.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnBatchPrint.Click += (_, _) => PrintBatch();
-        pnlCard.Controls.Add(btnBatchPrint);
-
-        btnOpenOutput.Text = "Mở thư mục";
-        btnOpenOutput.Icon = IconGlyphs.Kind.Folder;
-        btnOpenOutput.Variant = ButtonVariant.Outline;
-        btnOpenOutput.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnOpenOutput.Click += (_, _) => OpenOutputFolder();
-        pnlCard.Controls.Add(btnOpenOutput);
-
-        lblProgress.Text = "Sẵn sàng.";
-        lblProgress.Font = AppTheme.Fonts.Hint;
-        lblProgress.ForeColor = AppTheme.Colors.TextSecondary;
-        lblProgress.AutoEllipsis = true;
+        lblProgress.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextSecondary, "Sẵn sàng.").AutoEllipsis = true;
         pnlCard.Controls.Add(lblProgress);
-
-        progressBar.Minimum = 0;
-        progressBar.Maximum = 100;
         pnlCard.Controls.Add(progressBar);
     }
 
@@ -862,10 +732,7 @@ public class BarcodeGeneratorView : UserControl
 
     private void StyleOverline(Label label, string text)
     {
-        label.Text = text;
-        label.Font = AppTheme.Fonts.Overline;
-        label.ForeColor = AppTheme.Colors.TextMuted;
-        pnlCard.Controls.Add(label);
+        pnlCard.Controls.Add(label.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, text));
     }
     #endregion
 

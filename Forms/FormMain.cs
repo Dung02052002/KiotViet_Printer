@@ -147,84 +147,29 @@ public class FormMain : Form
         pnlHeader.Paint += PaintHeaderAccent;
         Controls.Add(pnlHeader);
 
-        Panel headerDivider = new()
-        {
-            Left = 0,
-            Top = pnlHeader.Height - 1,
-            Width = pnlHeader.Width,
-            Height = 1,
-            BackColor = AppTheme.Colors.Border,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
-        pnlHeader.Controls.Add(headerDivider);
+        pnlHeader.Controls.Add(UiKit.StyleDivider(new Panel(), 0, pnlHeader.Height - 1, pnlHeader.Width));
 
-        pnlLogoBadge.Left = 32;
-        pnlLogoBadge.Top = 40;
-        pnlLogoBadge.Width = 64;
-        pnlLogoBadge.Height = 64;
-        pnlLogoBadge.CornerRadius = 18;
-        pnlLogoBadge.FillColor = AppTheme.Colors.PrimaryLight;
-        pnlLogoBadge.BorderThickness = 0;
-        pnlLogoBadge.ContainerColor = AppTheme.Colors.Background;
+        UiKit.StyleIconBadge(pnlLogoBadge, iconLogo, IconGlyphs.Kind.Tag, 18, AppTheme.Colors.Background).SetBounds(32, 40, 64, 64);
         pnlHeader.Controls.Add(pnlLogoBadge);
 
-        iconLogo.Kind = IconGlyphs.Kind.Tag;
-        iconLogo.IconColor = AppTheme.Colors.Primary;
-        iconLogo.Dock = DockStyle.Fill;
-        iconLogo.ContainerColor = AppTheme.Colors.PrimaryLight;
-        pnlLogoBadge.Controls.Add(iconLogo);
-
-        lblTitle.Text = "IN TEM";
-        lblTitle.Left = 112;
-        lblTitle.Top = 40;
-        lblTitle.Width = 440;
-        lblTitle.Height = 40;
-        lblTitle.Font = AppTheme.Fonts.Title;
-        lblTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlHeader.Controls.Add(lblTitle);
-
-        lblSubtitle.Text = "Chọn danh mục tem để bắt đầu";
-        lblSubtitle.Left = 114;
-        lblSubtitle.Top = 82;
-        lblSubtitle.Width = 640;
-        lblSubtitle.Font = AppTheme.Fonts.Subtitle;
-        lblSubtitle.ForeColor = AppTheme.Colors.TextSecondary;
-        pnlHeader.Controls.Add(lblSubtitle);
-
+        lblTitle.Style(AppTheme.Fonts.Title, AppTheme.Colors.TextPrimary, "IN TEM").SetBounds(112, 40, 440, 40);
+        lblSubtitle.Style(AppTheme.Fonts.Subtitle, AppTheme.Colors.TextSecondary, "Chọn danh mục tem để bắt đầu")
+            .SetBounds(114, 82, 640, lblSubtitle.Height);
         // Phiên bản build — để xác nhận máy đang chạy đúng bản .exe mới.
-        lblVersion.Text = AppInfo.ShortLabel;
-        lblVersion.Left = 114;
-        lblVersion.Top = 150;
-        lblVersion.Width = 640;
-        lblVersion.Height = 18;
-        lblVersion.Font = AppTheme.Fonts.Overline;
-        lblVersion.ForeColor = AppTheme.Colors.TextMuted;
-        pnlHeader.Controls.Add(lblVersion);
+        lblVersion.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, AppInfo.ShortLabel).SetBounds(114, 150, 640, 18);
+        pnlHeader.Controls.AddRange(lblTitle, lblSubtitle, lblVersion);
 
-        btnBack.Text = "Quay lại";
-        btnBack.Icon = IconGlyphs.Kind.ArrowLeft;
-        btnBack.Width = 128;
-        btnBack.Height = 40;
-        btnBack.Top = 40;
-        btnBack.Left = pnlHeader.Width - btnBack.Width - 32;
+        btnBack.Setup("Quay lại", IconGlyphs.Kind.ArrowLeft, ButtonVariant.Secondary, ShowHome, AppTheme.Colors.Background)
+            .SetBounds(pnlHeader.Width - 128 - 32, 40, 128, 40);
         btnBack.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnBack.Variant = ButtonVariant.Secondary;
-        btnBack.ContainerColor = AppTheme.Colors.Background;
         btnBack.Font = AppTheme.Fonts.ButtonRegular;
         btnBack.Visible = false;
-        btnBack.Click += (_, _) => ShowHome();
         pnlHeader.Controls.Add(btnBack);
 
         // Luôn hiện ở góc phải dưới header, ngang hàng dòng phiên bản.
-        btnUpdate.Text = "Kiểm tra cập nhật";
-        btnUpdate.Icon = IconGlyphs.Kind.Refresh;
-        btnUpdate.Width = 200;
-        btnUpdate.Height = 36;
-        btnUpdate.Top = 136;
-        btnUpdate.Left = pnlHeader.Width - btnUpdate.Width - 32;
+        btnUpdate.Setup("Kiểm tra cập nhật", IconGlyphs.Kind.Refresh, ButtonVariant.Ghost, container: AppTheme.Colors.Background)
+            .SetBounds(pnlHeader.Width - 200 - 32, 136, 200, 36);
         btnUpdate.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnUpdate.Variant = ButtonVariant.Ghost;
-        btnUpdate.ContainerColor = AppTheme.Colors.Background;
         btnUpdate.Font = AppTheme.Fonts.ButtonRegular;
         btnUpdate.Click += async (_, _) => await RunUpdateFlowAsync(silentIfNone: false);
         pnlHeader.Controls.Add(btnUpdate);
@@ -260,27 +205,9 @@ public class FormMain : Form
         pnlCategory.AutoScroll = true;
         Controls.Add(pnlCategory);
 
-        Label lblCategoryTitle = new()
-        {
-            Text = "DANH MỤC TEM",
-            Left = 4,
-            Top = 4,
-            Width = 400,
-            Font = AppTheme.Fonts.SectionTitle,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        pnlCategory.Controls.Add(lblCategoryTitle);
-
-        Label lblHint = new()
-        {
-            Text = "Chọn loại tem cần in. Danh sách này được lấy từ cấu hình.",
-            Left = 4,
-            Top = 36,
-            Width = 700,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextSecondary
-        };
-        pnlCategory.Controls.Add(lblHint);
+        pnlCategory.Controls.Add(UiKit.NewLabel("DANH MỤC TEM", AppTheme.Fonts.SectionTitle, AppTheme.Colors.TextPrimary, 4, 4, 400));
+        pnlCategory.Controls.Add(UiKit.NewLabel("Chọn loại tem cần in. Danh sách này được lấy từ cấu hình.",
+            AppTheme.Fonts.Body, AppTheme.Colors.TextSecondary, 4, 36, 700));
 
         flpCategories.Left = 0;
         flpCategories.Top = 72;
@@ -299,19 +226,10 @@ public class FormMain : Form
         flpCategories.FlowDirection = FlowDirection.LeftToRight;
         pnlCategory.Controls.Add(flpCategories);
 
-        lblToolsTitle.Text = "CÔNG CỤ";
-        lblToolsTitle.Left = 4;
-        lblToolsTitle.Width = 400;
-        lblToolsTitle.Font = AppTheme.Fonts.SectionTitle;
-        lblToolsTitle.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlCategory.Controls.Add(lblToolsTitle);
-
-        lblToolsHint.Text = "Xử lý ảnh sản phẩm, tạo mã vạch và phiếu xuất kho trực tiếp trên máy.";
-        lblToolsHint.Left = 4;
-        lblToolsHint.Width = 700;
-        lblToolsHint.Font = AppTheme.Fonts.Body;
-        lblToolsHint.ForeColor = AppTheme.Colors.TextSecondary;
-        pnlCategory.Controls.Add(lblToolsHint);
+        lblToolsTitle.Style(AppTheme.Fonts.SectionTitle, AppTheme.Colors.TextPrimary, "CÔNG CỤ").SetBounds(4, 0, 400, lblToolsTitle.Height);
+        lblToolsHint.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextSecondary,
+            "Xử lý ảnh sản phẩm, tạo mã vạch và phiếu xuất kho trực tiếp trên máy.").SetBounds(4, 0, 700, lblToolsHint.Height);
+        pnlCategory.Controls.AddRange(lblToolsTitle, lblToolsHint);
 
         flpTools.Left = 0;
         flpTools.Width = flpCategories.Width;
@@ -584,17 +502,21 @@ public class FormMain : Form
     }
     #endregion
 
+    // Vùng nội dung chung dưới header (cùng chỗ với pnlCategory/pnlWorkspace) —
+    // mọi màn công cụ nhúng vào đây, ẩn sẵn, show/hide khi điều hướng.
+    private void PlaceInContentArea(Control view)
+    {
+        view.SetBounds(32, 204, ClientSize.Width - 64, ClientSize.Height - 236);
+        view.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+        view.Visible = false;
+    }
+
     #region Background remover panel
     // Nhúng cùng vị trí/kích thước với pnlWorkspace — show/hide y hệt cơ chế
     // hiện có (xem ShowHome/OpenBackgroundRemover), không tạo Form/dialog mới.
     private void BuildBackgroundRemoverPanel()
     {
-        bgRemoverView.Left = 32;
-        bgRemoverView.Top = 204;
-        bgRemoverView.Width = ClientSize.Width - 64;
-        bgRemoverView.Height = ClientSize.Height - 236;
-        bgRemoverView.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-        bgRemoverView.Visible = false;
+        PlaceInContentArea(bgRemoverView);
         Controls.Add(bgRemoverView);
     }
     #endregion
@@ -604,12 +526,7 @@ public class FormMain : Form
     // show/hide (xem ShowHome/OpenImageCompressor), không tạo Form/dialog mới.
     private void BuildImageCompressorPanel()
     {
-        imageCompressorView.Left = 32;
-        imageCompressorView.Top = 204;
-        imageCompressorView.Width = ClientSize.Width - 64;
-        imageCompressorView.Height = ClientSize.Height - 236;
-        imageCompressorView.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-        imageCompressorView.Visible = false;
+        PlaceInContentArea(imageCompressorView);
         Controls.Add(imageCompressorView);
     }
     #endregion
@@ -619,12 +536,7 @@ public class FormMain : Form
     // show/hide (xem ShowHome/OpenBarcodeGenerator), không tạo Form/dialog mới.
     private void BuildBarcodeGeneratorPanel()
     {
-        barcodeGeneratorView.Left = 32;
-        barcodeGeneratorView.Top = 204;
-        barcodeGeneratorView.Width = ClientSize.Width - 64;
-        barcodeGeneratorView.Height = ClientSize.Height - 236;
-        barcodeGeneratorView.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-        barcodeGeneratorView.Visible = false;
+        PlaceInContentArea(barcodeGeneratorView);
         Controls.Add(barcodeGeneratorView);
     }
     #endregion
@@ -635,12 +547,7 @@ public class FormMain : Form
     // chung trạng thái máy in với luồng in tem.
     private void BuildWarehouseExportPanel()
     {
-        warehouseExportView.Left = 32;
-        warehouseExportView.Top = 204;
-        warehouseExportView.Width = ClientSize.Width - 64;
-        warehouseExportView.Height = ClientSize.Height - 236;
-        warehouseExportView.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-        warehouseExportView.Visible = false;
+        PlaceInContentArea(warehouseExportView);
         // Máy in phiếu được chọn trong màn hình Cấu hình — đóng lại thì phiếu
         // xuất kho đọc lại máy in vừa chọn, vẫn ở nguyên màn hình phiếu.
         warehouseExportView.PrinterSettingsRequested += (_, _) =>
@@ -655,90 +562,19 @@ public class FormMain : Form
     #region Workspace panel
     private void BuildWorkspacePanel()
     {
-        pnlWorkspace.Left = 32;
-        pnlWorkspace.Top = 204;
-        pnlWorkspace.Width = ClientSize.Width - 64;
-        pnlWorkspace.Height = ClientSize.Height - 236;
-        pnlWorkspace.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-        pnlWorkspace.CornerRadius = 22;
-        pnlWorkspace.FillColor = AppTheme.Colors.SurfaceElevated;
-        pnlWorkspace.BorderColor = AppTheme.Colors.Border;
-        pnlWorkspace.BorderThickness = 1;
-        pnlWorkspace.ShadowEnabled = true;
-        pnlWorkspace.Visible = false;
+        UiKit.StyleViewCard(pnlWorkspace, autoScroll: false).Dock = DockStyle.None;
+        PlaceInContentArea(pnlWorkspace);
         Controls.Add(pnlWorkspace);
 
-        pnlWorkspaceIcon.Left = 32;
-        pnlWorkspaceIcon.Top = 32;
-        pnlWorkspaceIcon.Width = 44;
-        pnlWorkspaceIcon.Height = 44;
-        pnlWorkspaceIcon.CornerRadius = 13;
-        pnlWorkspaceIcon.FillColor = AppTheme.Colors.PrimaryLight;
-        pnlWorkspaceIcon.BorderThickness = 0;
-        pnlWorkspaceIcon.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        pnlWorkspace.Controls.Add(pnlWorkspaceIcon);
+        UiKit.StyleIconBadge(pnlWorkspaceIcon, iconWorkspace, IconGlyphs.Kind.Document).SetBounds(32, 32, 44, 44);
+        lblCurrentCategory.Style(AppTheme.Fonts.SectionTitle, AppTheme.Colors.TextPrimary, "Danh mục").SetBounds(88, 32, 500, 26);
+        lblCurrentCategoryCode.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "").SetBounds(88, 58, 500, 18);
+        pnlWorkspace.Controls.AddRange(pnlWorkspaceIcon, lblCurrentCategory, lblCurrentCategoryCode,
+            UiKit.StyleDivider(new Panel(), 32, 96, pnlWorkspace.Width - 64),
+            UiKit.NewLabel("NGUỒN DỮ LIỆU", AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, 32, 116, 300),
+            UiKit.NewLabel("File Excel KiotViet", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 32, 152, 150));
 
-        iconWorkspace.Dock = DockStyle.Fill;
-        iconWorkspace.Kind = IconGlyphs.Kind.Document;
-        iconWorkspace.IconColor = AppTheme.Colors.Primary;
-        iconWorkspace.ContainerColor = AppTheme.Colors.PrimaryLight;
-        pnlWorkspaceIcon.Controls.Add(iconWorkspace);
-
-        lblCurrentCategory.Text = "Danh mục";
-        lblCurrentCategory.Left = 88;
-        lblCurrentCategory.Top = 32;
-        lblCurrentCategory.Width = 500;
-        lblCurrentCategory.Height = 26;
-        lblCurrentCategory.Font = AppTheme.Fonts.SectionTitle;
-        lblCurrentCategory.ForeColor = AppTheme.Colors.TextPrimary;
-        pnlWorkspace.Controls.Add(lblCurrentCategory);
-
-        lblCurrentCategoryCode.Text = "";
-        lblCurrentCategoryCode.Left = 88;
-        lblCurrentCategoryCode.Top = 58;
-        lblCurrentCategoryCode.Width = 500;
-        lblCurrentCategoryCode.Height = 18;
-        lblCurrentCategoryCode.Font = AppTheme.Fonts.Overline;
-        lblCurrentCategoryCode.ForeColor = AppTheme.Colors.TextMuted;
-        pnlWorkspace.Controls.Add(lblCurrentCategoryCode);
-
-        Panel line1 = new()
-        {
-            Left = 32,
-            Top = 96,
-            Width = pnlWorkspace.Width - 64,
-            Height = 1,
-            BackColor = AppTheme.Colors.Border,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
-        pnlWorkspace.Controls.Add(line1);
-
-        Label lblSectionSource = new()
-        {
-            Text = "NGUỒN DỮ LIỆU",
-            Left = 32,
-            Top = 116,
-            Width = 300,
-            Font = AppTheme.Fonts.Overline,
-            ForeColor = AppTheme.Colors.TextMuted
-        };
-        pnlWorkspace.Controls.Add(lblSectionSource);
-
-        Label lblExcel = new()
-        {
-            Text = "File Excel KiotViet",
-            Left = 32,
-            Top = 152,
-            Width = 150,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
-        pnlWorkspace.Controls.Add(lblExcel);
-
-        txtExcelFile.Left = 190;
-        txtExcelFile.Top = 144;
-        txtExcelFile.Width = pnlWorkspace.Width - 190 - 32 - 140 - 12;
-        txtExcelFile.Height = 42;
+        txtExcelFile.SetBounds(190, 144, pnlWorkspace.Width - 190 - 32 - 140 - 12, 42);
         txtExcelFile.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         txtExcelFile.Font = AppTheme.Fonts.Body;
         txtExcelFile.ReadOnly = true;
@@ -746,68 +582,32 @@ public class FormMain : Form
         txtExcelFile.ContainerColor = AppTheme.Colors.Surface;
         pnlWorkspace.Controls.Add(txtExcelFile);
 
-        btnChooseExcel.Text = "Chọn file";
-        btnChooseExcel.Icon = IconGlyphs.Kind.Folder;
-        btnChooseExcel.Left = pnlWorkspace.Width - 32 - 140;
-        btnChooseExcel.Top = 144;
-        btnChooseExcel.Width = 140;
-        btnChooseExcel.Height = 42;
+        btnChooseExcel.Setup("Chọn file", IconGlyphs.Kind.Folder, container: AppTheme.Colors.Surface)
+            .SetBounds(pnlWorkspace.Width - 32 - 140, 144, 140, 42);
         btnChooseExcel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnChooseExcel.Variant = ButtonVariant.Outline;
-        btnChooseExcel.ContainerColor = AppTheme.Colors.Surface;
         btnChooseExcel.Click += BtnChooseExcel_Click;
         pnlWorkspace.Controls.Add(btnChooseExcel);
 
-        Label lblEmployee = new()
-        {
-            Name = "lblEmployee",
-            Text = "Mã nhân viên",
-            Left = 32,
-            Top = 202,
-            Width = 150,
-            Font = AppTheme.Fonts.Body,
-            ForeColor = AppTheme.Colors.TextPrimary
-        };
+        Label lblEmployee = UiKit.NewLabel("Mã nhân viên", AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, 32, 202, 150);
+        lblEmployee.Name = "lblEmployee";
         pnlWorkspace.Controls.Add(lblEmployee);
 
-        txtEmployeeCode.Left = 190;
-        txtEmployeeCode.Top = 194;
-        txtEmployeeCode.Width = 320;
-        txtEmployeeCode.Height = 42;
+        txtEmployeeCode.SetBounds(190, 194, 320, 42);
         txtEmployeeCode.Font = AppTheme.Fonts.Body;
         txtEmployeeCode.PlaceholderText = "Nhập mã";
         txtEmployeeCode.ContainerColor = AppTheme.Colors.Surface;
         pnlWorkspace.Controls.Add(txtEmployeeCode);
 
-        Label lblEmployeeHint = new()
-        {
-            Name = "lblEmployeeHint",
-            Text = "Ví dụ: H020 hoặc H020-K026",
-            Left = 526,
-            Top = 208,
-            Width = 320,
-            Font = AppTheme.Fonts.Hint,
-            ForeColor = AppTheme.Colors.TextMuted
-        };
+        Label lblEmployeeHint = UiKit.NewLabel("Ví dụ: H020 hoặc H020-K026", AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted, 526, 208, 320);
+        lblEmployeeHint.Name = "lblEmployeeHint";
         pnlWorkspace.Controls.Add(lblEmployeeHint);
 
         BuildPriceModeRow();
         BuildNameEditRow();
 
-        pnlDivider2.Left = 32;
-        pnlDivider2.Top = 254;
-        pnlDivider2.Width = pnlWorkspace.Width - 64;
-        pnlDivider2.Height = 1;
-        pnlDivider2.BackColor = AppTheme.Colors.Border;
-        pnlDivider2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        pnlWorkspace.Controls.Add(pnlDivider2);
-
-        lblSectionActionsTitle.Text = "THAO TÁC";
-        lblSectionActionsTitle.Left = 32;
-        lblSectionActionsTitle.Top = 274;
-        lblSectionActionsTitle.Width = 300;
-        lblSectionActionsTitle.Font = AppTheme.Fonts.Overline;
-        lblSectionActionsTitle.ForeColor = AppTheme.Colors.TextMuted;
+        pnlWorkspace.Controls.Add(UiKit.StyleDivider(pnlDivider2, 32, 254, pnlWorkspace.Width - 64));
+        lblSectionActionsTitle.Style(AppTheme.Fonts.Overline, AppTheme.Colors.TextMuted, "THAO TÁC")
+            .SetBounds(32, 274, 300, lblSectionActionsTitle.Height);
         pnlWorkspace.Controls.Add(lblSectionActionsTitle);
 
         const int actionHeight = 44;
@@ -826,96 +626,40 @@ public class FormMain : Form
         flpActions.FlowDirection = FlowDirection.LeftToRight;
         pnlWorkspace.Controls.Add(flpActions);
 
-        Padding actionMargin = new(0, 0, 12, 12);
-
-        btnConfig.Text = "Cấu hình";
-        btnConfig.Icon = IconGlyphs.Kind.Settings;
-        btnConfig.Size = new Size(128, actionHeight);
-        btnConfig.Margin = actionMargin;
-        btnConfig.Variant = ButtonVariant.Outline;
-        btnConfig.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnConfig.Click += BtnConfig_Click;
-        flpActions.Controls.Add(btnConfig);
-
-        btnHistory.Text = "Lịch sử";
-        btnHistory.Icon = IconGlyphs.Kind.Clock;
-        btnHistory.Size = new Size(120, actionHeight);
-        btnHistory.Margin = actionMargin;
-        btnHistory.Variant = ButtonVariant.Outline;
-        btnHistory.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnHistory.Click += BtnHistory_Click;
-        flpActions.Controls.Add(btnHistory);
-
-        btnPreview.Text = "Xem trước";
-        btnPreview.Icon = IconGlyphs.Kind.Eye;
-        btnPreview.Size = new Size(140, actionHeight);
-        btnPreview.Margin = actionMargin;
-        btnPreview.Variant = ButtonVariant.Outline;
-        btnPreview.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnPreview.Click += BtnPreview_Click;
-        flpActions.Controls.Add(btnPreview);
-
-        btnCheckParse.Text = "Kiểm tra mã";
-        btnCheckParse.Icon = IconGlyphs.Kind.ShieldCheck;
-        btnCheckParse.Size = new Size(158, actionHeight);
-        btnCheckParse.Margin = actionMargin;
-        btnCheckParse.Variant = ButtonVariant.Outline;
-        btnCheckParse.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnCheckParse.Click += BtnCheckParse_Click;
-        flpActions.Controls.Add(btnCheckParse);
-
-        btnParserLab.Text = "Parser Lab";
-        btnParserLab.Icon = IconGlyphs.Kind.Code;
-        btnParserLab.Size = new Size(140, actionHeight);
-        btnParserLab.Margin = actionMargin;
-        // Same Outline style as the other secondary buttons — no more Ghost
-        // variant / no more its own font weight, so it's visually identical
-        // to Cấu hình / Lịch sử / Xem trước / Kiểm tra mã.
-        btnParserLab.Variant = ButtonVariant.Outline;
-        btnParserLab.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnParserLab.Click += BtnParserLab_Click;
-        flpActions.Controls.Add(btnParserLab);
-
-        btnPrint.Text = "IN TEM";
-        btnPrint.Icon = IconGlyphs.Kind.Printer;
-        btnPrint.Size = new Size(180, actionHeight);
+        AddAction(btnConfig, "Cấu hình", IconGlyphs.Kind.Settings, 128, BtnConfig_Click);
+        AddAction(btnHistory, "Lịch sử", IconGlyphs.Kind.Clock, 120, BtnHistory_Click);
+        AddAction(btnPreview, "Xem trước", IconGlyphs.Kind.Eye, 140, BtnPreview_Click);
+        AddAction(btnCheckParse, "Kiểm tra mã", IconGlyphs.Kind.ShieldCheck, 158, BtnCheckParse_Click);
+        AddAction(btnParserLab, "Parser Lab", IconGlyphs.Kind.Code, 140, BtnParserLab_Click);
+        AddAction(btnPrint, "IN TEM", IconGlyphs.Kind.Printer, 180, BtnPrint_Click, ButtonVariant.Primary);
         btnPrint.Margin = new Padding(0, 0, 0, 12);
-        btnPrint.Variant = ButtonVariant.Primary;
-        btnPrint.ContainerColor = AppTheme.Colors.SurfaceElevated;
-        btnPrint.Font = AppTheme.Fonts.Button;
-        btnPrint.Click += BtnPrint_Click;
-        flpActions.Controls.Add(btnPrint);
+
+        void AddAction(RoundedButton btn, string text, IconGlyphs.Kind icon, int width, EventHandler onClick,
+            ButtonVariant variant = ButtonVariant.Outline)
+        {
+            btn.Setup(text, icon, variant).Size = new Size(width, actionHeight);
+            btn.Margin = new Padding(0, 0, 12, 12);
+            btn.Click += onClick;
+            flpActions.Controls.Add(btn);
+        }
     }
 
     // Toạ độ dọc (Top) ở đây chỉ là mặc định - LayoutOptionRows xếp lại hàng
     // này ngay dưới hàng "Mã nhân viên"/"Mã màu" nếu hàng đó đang hiện (Tem kính).
     private void BuildPriceModeRow()
     {
-        lblPriceMode.Text = "Nhập giá bán";
-        lblPriceMode.Left = 32;
-        lblPriceMode.Top = 202;
-        lblPriceMode.Width = 150;
-        lblPriceMode.Font = AppTheme.Fonts.Body;
-        lblPriceMode.ForeColor = AppTheme.Colors.TextPrimary;
+        lblPriceMode.Style(AppTheme.Fonts.Body, AppTheme.Colors.TextPrimary, "Nhập giá bán").SetBounds(32, 202, 150, lblPriceMode.Height);
         pnlWorkspace.Controls.Add(lblPriceMode);
 
-        cboPriceMode.Left = 190;
-        cboPriceMode.Top = 194;
-        cboPriceMode.Width = 280;
-        cboPriceMode.Height = 42;
+        cboPriceMode.SetBounds(190, 194, 280, 42);
         cboPriceMode.DropDownStyle = ComboBoxStyle.DropDownList;
         AppTheme.StyleComboBox(cboPriceMode);
-        cboPriceMode.Items.Add("Giữ nguyên giá");
-        cboPriceMode.Items.Add("Sửa tất cả cùng 1 giá");
-        cboPriceMode.Items.Add("Sửa giá một vài sản phẩm");
+        cboPriceMode.Items.AddRange(new object[] { "Giữ nguyên giá", "Sửa tất cả cùng 1 giá", "Sửa giá một vài sản phẩm" });
         cboPriceMode.SelectedIndex = (int)PriceOverrideMode.Keep;
         cboPriceMode.SelectedIndexChanged += CboPriceMode_SelectedIndexChanged;
         pnlWorkspace.Controls.Add(cboPriceMode);
 
-        txtUniformPrice.Left = 486;
-        txtUniformPrice.Top = 194;
-        txtUniformPrice.Width = 200;
-        txtUniformPrice.Height = 42;
+        txtUniformPrice.SetBounds(486, 194, 200, 42);
         txtUniformPrice.Font = AppTheme.Fonts.Body;
         txtUniformPrice.TextAlign = HorizontalAlignment.Right;
         txtUniformPrice.PlaceholderText = "Nhập giá bán (VNĐ)";
@@ -924,24 +668,12 @@ public class FormMain : Form
         txtUniformPrice.TextChanged += TxtUniformPrice_TextChanged;
         pnlWorkspace.Controls.Add(txtUniformPrice);
 
-        btnEditPrices.Text = "Sửa giá...";
-        btnEditPrices.Icon = IconGlyphs.Kind.Code;
-        btnEditPrices.Left = 486;
-        btnEditPrices.Top = 194;
-        btnEditPrices.Width = 170;
-        btnEditPrices.Height = 42;
-        btnEditPrices.Variant = ButtonVariant.Outline;
-        btnEditPrices.ContainerColor = AppTheme.Colors.Surface;
+        btnEditPrices.Setup("Sửa giá...", IconGlyphs.Kind.Code, onClick: OpenPerProductPriceEditor, container: AppTheme.Colors.Surface)
+            .SetBounds(486, 194, 170, 42);
         btnEditPrices.Visible = false;
-        btnEditPrices.Click += (_, _) => OpenPerProductPriceEditor();
         pnlWorkspace.Controls.Add(btnEditPrices);
 
-        lblPriceStatus.Left = 666;
-        lblPriceStatus.Top = 208;
-        lblPriceStatus.Width = 280;
-        lblPriceStatus.Height = 18;
-        lblPriceStatus.Font = AppTheme.Fonts.Hint;
-        lblPriceStatus.ForeColor = AppTheme.Colors.TextMuted;
+        lblPriceStatus.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted).SetBounds(666, 208, 280, 18);
         lblPriceStatus.Visible = false;
         pnlWorkspace.Controls.Add(lblPriceStatus);
     }
@@ -951,24 +683,11 @@ public class FormMain : Form
     // hàng giá bán ở trên - đây là control mới, độc lập hoàn toàn.
     private void BuildNameEditRow()
     {
-        btnEditNames.Text = "Sửa tên hàng";
-        btnEditNames.Icon = IconGlyphs.Kind.Code;
-        btnEditNames.Left = 32;
-        btnEditNames.Top = 246;
-        btnEditNames.Width = 170;
-        btnEditNames.Height = 42;
-        btnEditNames.Variant = ButtonVariant.Outline;
-        btnEditNames.ContainerColor = AppTheme.Colors.SurfaceElevated;
+        btnEditNames.Setup("Sửa tên hàng", IconGlyphs.Kind.Code, onClick: OpenNameEditor).SetBounds(32, 246, 170, 42);
         btnEditNames.Visible = false;
-        btnEditNames.Click += (_, _) => OpenNameEditor();
         pnlWorkspace.Controls.Add(btnEditNames);
 
-        lblNameStatus.Left = 212;
-        lblNameStatus.Top = 260;
-        lblNameStatus.Width = 500;
-        lblNameStatus.Height = 18;
-        lblNameStatus.Font = AppTheme.Fonts.Hint;
-        lblNameStatus.ForeColor = AppTheme.Colors.TextMuted;
+        lblNameStatus.Style(AppTheme.Fonts.Hint, AppTheme.Colors.TextMuted).SetBounds(212, 260, 500, 18);
         lblNameStatus.Visible = false;
         pnlWorkspace.Controls.Add(lblNameStatus);
     }
